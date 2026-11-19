@@ -8,8 +8,8 @@ and infrared light.
 
 ```
 camera ──► day/night check ──► motion gate ──► YOLO26n (NCNN) ──► filters ──► 2-of-4 frame ──► siren / sound
-(NoIR +     (IR on? grey?      (skip detector    19 classes,         (zones,      confirmation      GPIO relay,
- IR lamp)    CLAHE at night)    when static)      ~0.1 s on Pi 4)      size, conf)                    speaker, phone alert
+(NoIR +     (IR lamp on?       (skip detector    19 classes,         (zones,      confirmation      GPIO relay,
+ IR lamp)    grey at night)     when static)      ~0.1 s on Pi 4)      size, conf)                    speaker, phone alert
 ```
 
 | Detected classes (model output) | Deterrent (loud sound) |
@@ -132,6 +132,8 @@ python -m training.train --epochs 120           # trains, evaluates day+night, e
 | Background images | 1,500 images of horses, pigs, mules, squirrels, rabbits and camels with no target animal. They teach the model "not a cow / not a bear", which cuts false alarms |
 | african-wildlife | Real buffalo (and more elephant) boxes |
 | Refinement | An ImageNet classifier (YOLO26m-cls) looks at every Open Images "Chicken" box and splits it into **hen / rooster**, and moves "Cattle" boxes it is very sure are **water buffalo** |
+| Label clean-up | Some animals are boxed twice with two labels (a fox as "Fox" **and** "Dog", a sheep as "Sheep" **and** "Goat"). Clear cases keep the specific label (fox over dog, leopard over cat); undecidable ones (sheep vs goat) are removed. In the preview data this fixed 98 boxes and removed 109 of ~6,200 images |
+| Missing people | Open Images often leaves the farmer next to the cow unlabelled, which teaches the model to ignore people. A COCO detector (YOLO26m) adds the missing person boxes, never on top of an animal box |
 | Night copies | 30% of training images get an infrared-style copy: grey, IR-spot vignette, noise, blur, CLAHE. A few get a dark low-light colour copy instead |
 | Your own data / camera traps | Strongly recommended, see [§6](#6-accuracy-what-to-expect-and-how-to-improve-it) |
 
@@ -201,9 +203,11 @@ For a phone notification, enable the `command` output in `configs/guard.yaml`
 2. **Automatic day/night switch.** A scene lit by IR has no colour. So "dark **or** colourless"
    means night, and "bright **and** coloured" means day. This stays stable when the IR lamp
    switches on, and needs no extra light sensor. The camera also allows longer exposure at night.
-3. **Night picture enhancement.** Night frames are turned grey, dark frames get a gamma lift,
-   and CLAHE (local contrast) brings out the animal's outline. Confidence thresholds are
-   relaxed slightly (`night.conf_offset`).
+3. **Night input.** Night frames are fed in grey, like the IR training images, and confidence
+   thresholds are relaxed slightly (`night.conf_offset`). An optional enhancement
+   (`night.enhance: true`: gamma lift + CLAHE local contrast) exists, but it is **off by default**.
+   In tests on simulated IR frames it lowered recall a little (0.73 → 0.70, and 0.70 → 0.68 on very
+   dark frames), because the model has already learned dark, low-contrast IR pictures.
 4. **Night-trained model.** About 1 in 4 training images is a night-style copy (mostly
    infrared-style), and a separate night validation set measures night accuracy.
 5. **Best improvement: real night images.** Synthetic IR copies help, but real IR photos are

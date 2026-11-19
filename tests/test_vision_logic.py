@@ -79,7 +79,7 @@ def test_forced_and_schedule_modes():
 
 
 def test_enhance_returns_grey_3ch_and_brightens_dark():
-    n = NightController(night_cfg(), dry_run=True)
+    n = NightController(night_cfg(enhance=True), dry_run=True)
     dark = (np.random.default_rng(0).random((240, 320, 3)) * 40).astype(np.uint8)
     out = n.enhance(dark)
     assert out.shape == dark.shape

@@ -40,8 +40,12 @@ def _vignette(h: int, w: int, rng: np.random.Generator) -> np.ndarray:
     return 1.0 - strength * np.clip(d, 0, 1) ** 2
 
 
-def simulate_ir(img: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Colour image -> plausible 850 nm IR night frame (3-channel grey, uint8)."""
+def simulate_ir(img: np.ndarray, rng: np.random.Generator, clahe_prob: float = 0.4) -> np.ndarray:
+    """Colour image -> plausible 850 nm IR night frame (3-channel grey, uint8).
+
+    clahe_prob: share of frames that also get the CLAHE the runtime applies at night
+    (0 gives raw camera-like frames, e.g. to test the runtime enhancement).
+    """
     f = img.astype(np.float32)
     b, g, r = f[..., 0], f[..., 1], f[..., 2]
     # Near-IR reflectance correlates best with red (fur, vegetation look bright).
@@ -65,7 +69,7 @@ def simulate_ir(img: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         kern = np.zeros((n, n), np.float32)
         kern[n // 2, :] = 1.0 / n
         g8 = cv2.filter2D(g8, -1, kern)
-    if rng.random() < 0.4:  # the runtime applies CLAHE at night; train on both looks
+    if rng.random() < clahe_prob:  # the runtime applies CLAHE at night; train on both looks
         g8 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(g8)
     g8 = _jpeg(g8, int(rng.integers(40, 90)))
     return cv2.cvtColor(g8, cv2.COLOR_GRAY2BGR)

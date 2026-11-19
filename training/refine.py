@@ -15,7 +15,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from training.common import Box, ClassConfig, list_images, read_labels, write_labels
+from training.common import Box, ClassConfig, list_images, read_labels, save_labels_and_night_copies
 
 
 def _crop(img: np.ndarray, b: Box, pad: float = 0.1) -> np.ndarray:
@@ -68,7 +68,7 @@ def refine_labels(cc: ClassConfig, root: Path, splits=("train", "val"), device: 
             else:
                 changes[f"kept {cc.names[box.cls]}"] += 1
         for lp in {j[0] for j in jobs}:
-            write_labels(lp, pending_files.pop(lp))
+            save_labels_and_night_copies(root, lp, pending_files.pop(lp))
         jobs.clear()
 
     for split in splits:

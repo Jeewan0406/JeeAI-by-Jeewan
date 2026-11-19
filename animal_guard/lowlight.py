@@ -8,8 +8,10 @@ How night vision works in this project
 * Day/night decision: an IR-lit scene is monochrome (all colour channels equal).
   So "dark OR colourless" = night, "bright AND coloured" = day. This stays stable
   when our own IR lamp switches on (brightness rises, but colour does not).
-* Enhancement: CLAHE (local contrast) + gamma on the luminance, and grey frames
-  so night input matches the IR-style images the model was trained with.
+* Input: grey frames at night, matching the IR-style images the model was trained with.
+  Optional enhancement (night.enhance): CLAHE (local contrast) + gamma on the luminance.
+  It is off by default: on synthetic IR test frames it lowered recall slightly (0.73 -> 0.70),
+  because the model already learned dark, low-contrast IR images.
 """
 
 from __future__ import annotations

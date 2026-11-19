@@ -84,6 +84,36 @@ classes:
 openimages_generic: [Person, Bird, Cattle, Bear]
 dedup_iou: 0.7
 
+# The same animal boxed twice with two DIFFERENT labels (annotators disagree:
+# a fox boxed as "Fox" and "Dog", a sheep as "Sheep" and "Goat").
+# `prefer` keeps the first label of the pair and drops the other box. For any
+# other pair the right label cannot be decided, so the image is removed.
+conflicts:
+  overlap_iou: 0.6
+  prefer:
+    - [fox, dog]
+    - [leopard, cat]
+    - [tiger, cat]
+    - [hen, bird]
+    - [rooster, bird]
+    - [ox, cow]
+    - [buffalo, cow]
+    - [buffalo, ox]
+  ambiguous: drop-image   # drop-image | keep
+  sources: [oi_]          # public data only, never your own labels
+
+# Open Images only boxes the classes that were checked for each photo, so the
+# person next to a cow or on an elephant often has no box. A COCO detector adds
+# the missing boxes (only in images without that class, never over another box).
+pseudo_labels:
+  model: yolo26m.pt
+  classes: [person]
+  conf: 0.5
+  max_overlap: 0.3        # skip if it overlaps an existing box (a monkey is not a person)
+  min_area: 0.0005
+  imgsz: 640
+  sources: [oi_, aw_]
+
 # Images that contain only these Open Images classes are added as "background"
 # images (no boxes). They teach the model that a horse is not a cow, a pig is
 # not a bear, and so on, which cuts false alarms.

@@ -12,7 +12,9 @@ Step by step / extra sources:
     python -m training.prepare_dataset coco --json ena24.json --images-dir ena24/images --prefix ena24 \
         --map "American Black Bear=bear" --map "White_Tailed_Deer=deer" --map "Red Fox=fox"
     python -m training.prepare_dataset yolo --src my_farm_labels --prefix own --repeat 3
-    python -m training.prepare_dataset refine
+    python -m training.prepare_dataset refine        # hen / rooster, water buffalo
+    python -m training.prepare_dataset clean         # same animal labelled twice (fox+dog, sheep+goat)
+    python -m training.prepare_dataset pseudo        # add the people Open Images did not box
     python -m training.prepare_dataset night --fraction 0.3
     python -m training.prepare_dataset finalize
 """
@@ -105,12 +107,15 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--seed", type=int, default=0)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("all", help="recommended recipe: Open Images + african-wildlife + refine + night + finalize")
+    p = sub.add_parser("all", help="recommended recipe: Open Images + african-wildlife + refine + clean + "
+                                   "pseudo-labels + night + finalize")
     p.add_argument("--max-per-class", type=int, default=2500)
     p.add_argument("--val-per-class", type=int, default=250)
     p.add_argument("--negatives", type=int, default=1500)
     p.add_argument("--night-fraction", type=float, default=0.3)
     p.add_argument("--no-refine", action="store_true")
+    p.add_argument("--no-pseudo", action="store_true", help="skip adding missing person boxes")
+    p.add_argument("--device", default=None, help="for the refine / pseudo-label models, e.g. 0 or cpu")
 
     p = sub.add_parser("openimages", help="download a balanced Open Images V7 subset")
     p.add_argument("--split", choices=["train", "validation", "test"], default="train")
@@ -148,6 +153,12 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("refine", help="split hen/rooster and find buffalo with an ImageNet classifier")
     p.add_argument("--device", default=None)
 
+    sub.add_parser("clean", help="fix animals boxed twice with different labels (fox+dog, sheep+goat)")
+
+    p = sub.add_parser("pseudo", help="add missing person boxes with a COCO detector")
+    p.add_argument("--device", default=None)
+    p.add_argument("--model", default=None, help="COCO detector, default from classes.yaml (yolo26m.pt)")
+
     p = sub.add_parser("night", help="add synthetic IR / low-light copies")
     p.add_argument("--fraction", type=float, default=0.3)
     p.add_argument("--ir-share", type=float, default=0.8, help="share of IR-style vs dark-colour copies")
@@ -173,7 +184,12 @@ def main(argv: list[str] | None = None) -> None:
         import_african_wildlife(cc, root, cache, a.max_side)
         if not a.no_refine:
             from training.refine import refine_labels
-            refine_labels(cc, root)
+            refine_labels(cc, root, device=a.device)
+        from training.clean import clean_labels
+        clean_labels(cc, root)
+        if not a.no_pseudo:
+            from training.pseudo_label import add_missing_labels
+            add_missing_labels(cc, root, device=a.device)
         add_night_copies(root, a.night_fraction, seed=a.seed)
         finalize(root, cc)
     elif a.cmd == "openimages":
@@ -191,6 +207,12 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "refine":
         from training.refine import refine_labels
         refine_labels(cc, root, device=a.device)
+    elif a.cmd == "clean":
+        from training.clean import clean_labels
+        clean_labels(cc, root)
+    elif a.cmd == "pseudo":
+        from training.pseudo_label import add_missing_labels
+        add_missing_labels(cc, root, device=a.device, model=a.model)
     elif a.cmd == "night":
         add_night_copies(root, a.fraction, a.ir_share, a.seed)
     elif a.cmd == "finalize":

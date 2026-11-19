@@ -35,7 +35,8 @@ night:
   ir_saturation: 14
   hold_s: 20
   schedule: {start: "18:30", end: "06:00"}   # used when mode: schedule
-  enhance: true
+  enhance: false               # CLAHE + gamma before detection: tested slightly worse, the model
+                                #   already learned dark IR images. Try true if your nights are very murky.
   grayscale: true
   day_grayscale: false        # true for a NoIR camera WITHOUT IR-cut filter (pink daytime colours)
   conf_offset: -0.05

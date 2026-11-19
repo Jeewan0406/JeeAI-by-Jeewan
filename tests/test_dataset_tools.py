@@ -153,3 +153,57 @@ def test_night_simulation(tmp_path):
     assert 1 <= stats["train"] <= 9 and stats["val_night"] == 1
     for p in (root / "images" / "train").glob("*_night.jpg"):
         assert (root / "labels" / "train" / f"{p.stem}.txt").read_text().startswith("1 ")
+
+
+def _sample(root, split, stem, boxes):
+    (root / "images" / split).mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(root / "images" / split / f"{stem}.jpg"), np.full((40, 60, 3), 128, np.uint8))
+    write_labels(root / "labels" / split / f"{stem}.txt", boxes)
+
+
+def test_resolve_conflicts(cc):
+    from training.clean import resolve_conflicts
+
+    fox, dog, sheep, goat = (cc.index(n) for n in ("fox", "dog", "sheep", "goat"))
+    prefer = {(fox, dog)}
+    a = Box.from_xyxy(dog, 0.1, 0.1, 0.5, 0.5)
+    b = Box.from_xyxy(fox, 0.1, 0.12, 0.5, 0.5)
+    c = Box.from_xyxy(dog, 0.6, 0.6, 0.9, 0.9)  # a real dog elsewhere stays
+    kept, resolved, unresolved = resolve_conflicts([a, b, c], prefer, 0.6)
+    assert [k.cls for k in kept] == [fox, dog] and resolved == [(fox, dog)] and not unresolved
+    s, g = Box.from_xyxy(sheep, 0.1, 0.1, 0.5, 0.5), Box.from_xyxy(goat, 0.1, 0.1, 0.5, 0.52)
+    assert resolve_conflicts([s, g], prefer, 0.6)[2] == [tuple(sorted((sheep, goat)))]
+
+
+def test_clean_labels_fixes_drops_and_syncs_night_copies(tmp_path, cc):
+    from training.clean import clean_labels
+
+    fox, dog, sheep, goat = (cc.index(n) for n in ("fox", "dog", "sheep", "goat"))
+    foxdog = [Box.from_xyxy(dog, 0.1, 0.1, 0.5, 0.5), Box.from_xyxy(fox, 0.1, 0.1, 0.5, 0.5)]
+    _sample(tmp_path, "train", "oi_a", foxdog)
+    _sample(tmp_path, "train", "oi_b", [Box.from_xyxy(sheep, 0.1, 0.1, 0.5, 0.5),
+                                         Box.from_xyxy(goat, 0.1, 0.1, 0.5, 0.5)])
+    _sample(tmp_path, "train", "own_c", foxdog)  # own labels are never touched
+    add_night_copies(tmp_path, fraction=1.0, seed=0, splits={"train": "train"})
+    out = clean_labels(cc, tmp_path)
+    assert out["fixed"] == {"fox over dog": 1} and out["dropped_images"] == {"sheep / goat": 1}
+    assert [b.cls for b in read_labels(tmp_path / "labels/train/oi_a.txt")] == [fox]
+    assert [b.cls for b in read_labels(tmp_path / "labels/train/oi_a_night.txt")] == [fox]
+    left = sorted(p.name for p in (tmp_path / "images/train").iterdir())
+    assert left == ["oi_a.jpg", "oi_a_night.jpg", "own_c.jpg", "own_c_night.jpg"]
+    assert not (tmp_path / "labels/train/oi_b_night.txt").exists()
+    assert len(read_labels(tmp_path / "labels/train/own_c.txt")) == 2
+
+
+def test_merge_missing_person(cc):
+    from training.pseudo_label import merge_missing
+
+    person, monkey, elephant = (cc.index(n) for n in ("person", "monkey", "elephant"))
+    existing = [Box.from_xyxy(monkey, 0.1, 0.1, 0.4, 0.6), Box.from_xyxy(elephant, 0.5, 0.2, 1.0, 1.0)]
+    cands = [Box.from_xyxy(person, 0.11, 0.1, 0.4, 0.62),   # the monkey itself -> skipped
+             Box.from_xyxy(person, 0.7, 0.2, 0.8, 0.45),    # mahout on the elephant -> added
+             Box.from_xyxy(person, 0.0, 0.0, 0.01, 0.02),   # tiny -> skipped
+             Box.from_xyxy(monkey, 0.4, 0.7, 0.5, 0.9)]     # not a target class -> skipped
+    add = merge_missing(existing, cands, {person}, 0.3, 0.0005)
+    assert len(add) == 1 and add[0].cls == person and add[0].cx == pytest.approx(0.75)
+    assert merge_missing(existing + add, cands, {person}, 0.3, 0.0005) == []  # already has a person

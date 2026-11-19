@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import concurrent.futures as cf
+import glob
 import os
 import random
 import shutil
@@ -32,6 +33,8 @@ class ClassConfig:
     openimages_negatives: list[str]
     dedup_iou: float
     refine: dict = field(default_factory=dict)
+    conflicts: dict = field(default_factory=dict)
+    pseudo_labels: dict = field(default_factory=dict)
 
     @property
     def nc(self) -> int:
@@ -76,6 +79,8 @@ def load_class_config(path: str | os.PathLike = DEFAULT_CLASSES) -> ClassConfig:
         openimages_negatives=list(cfg.get("openimages_negatives") or []),
         dedup_iou=float(cfg.get("dedup_iou", 0.7)),
         refine=cfg.get("refine") or {},
+        conflicts=cfg.get("conflicts") or {},
+        pseudo_labels=cfg.get("pseudo_labels") or {},
     )
 
 
@@ -158,6 +163,32 @@ def label_path_for(img_path: Path) -> Path:
     else:
         raise ValueError(f"not inside an 'images' directory: {img_path}")
     return Path(*parts).with_suffix(".txt")
+
+
+def night_copies(root: Path, stem: str) -> list[tuple[Path, Path]]:
+    """(image, label) paths of the synthetic night copies of image `stem`, in any split."""
+    out = []
+    for lbl in sorted((root / "labels").glob(f"*/{glob.escape(stem)}_night.txt")):
+        imgs = sorted((root / "images" / lbl.parent.name).glob(f"{glob.escape(lbl.stem)}.*"))
+        out.append((imgs[0] if imgs else None, lbl))
+    return out
+
+
+def save_labels_and_night_copies(root: Path, label_path: Path, boxes: list[Box]) -> None:
+    """Write labels and keep the night copies of the same image in sync."""
+    write_labels(label_path, boxes)
+    for _, lbl in night_copies(root, label_path.stem):
+        write_labels(lbl, boxes)
+
+
+def remove_sample(root: Path, img_path: Path) -> None:
+    """Delete an image, its label file and its night copies."""
+    for night_img, night_lbl in night_copies(root, img_path.stem):
+        for f in (night_img, night_lbl):
+            if f is not None:
+                f.unlink(missing_ok=True)
+    label_path_for(img_path).unlink(missing_ok=True)
+    img_path.unlink(missing_ok=True)
 
 
 def list_images(folder: Path) -> list[Path]:

@@ -38,7 +38,7 @@ DEFAULTS: dict = {
         "ir_max_brightness": 150,   # ... but only if darker than this (bright + grey = fog / overcast day)
         "hold_s": 20,               # minimum time between day/night switches
         "schedule": {"start": "18:30", "end": "06:00"},
-        "enhance": True,            # CLAHE + gamma on night frames before detection
+        "enhance": False,           # CLAHE + gamma on night frames. Off: measured slightly worse (see README §5)
         "clahe_clip": 2.0,
         "grayscale": True,          # feed grey frames at night (matches IR training images)
         "day_grayscale": False,     # also feed grey frames by day (NoIR camera without IR-cut = pink colours)

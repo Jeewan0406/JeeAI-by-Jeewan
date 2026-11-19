@@ -39,7 +39,9 @@ def export(weights: Path, imgsz: str | int = 416, out: Path = REPO_ROOT / "model
     for fmt in formats:
         kw = {"format": fmt, "imgsz": size}
         if fmt == "onnx":
-            kw.update(simplify=True, nms=False)  # nms=False -> NMS-free end-to-end head (YOLO26)
+            # Keep the head mode the model was validated with (as NCNN does). Forcing nms=False
+            # switches a fine-tuned YOLO26 to its one-to-one head, which scores differently.
+            kw.update(simplify=True)
         produced = Path(model.export(**kw))
         print(f"exported {fmt}: {produced}")
     print(f"\nModel files are in {dst}. Copy the *_ncnn_model folder to the Pi and point "
