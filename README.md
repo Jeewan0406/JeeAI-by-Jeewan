@@ -129,11 +129,12 @@ python -m training.train --epochs 120           # trains, evaluates day+night, e
 | Step | What it does |
 |---|---|
 | Open Images V7 | Balanced subset: up to 2,500 images per class, with boxes for 17 of the 19 classes |
+| Extra people photos | 1,500 more photos that are mainly about people. Without them people appear only as riders and farmers in animal photos, and the model forgets much of what it knew about people (in the preview, person recall fell from 0.61 for the stock COCO model to 0.42) |
 | Background images | 1,500 images of horses, pigs, mules, squirrels, rabbits and camels with no target animal. They teach the model "not a cow / not a bear", which cuts false alarms |
 | african-wildlife | Real buffalo (and more elephant) boxes |
 | Refinement | An ImageNet classifier (YOLO26m-cls) looks at every Open Images "Chicken" box and splits it into **hen / rooster**, and moves "Cattle" boxes it is very sure are **water buffalo** |
 | Label clean-up | Some animals are boxed twice with two labels (a fox as "Fox" **and** "Dog", a sheep as "Sheep" **and** "Goat"). Clear cases keep the specific label (fox over dog, leopard over cat); undecidable ones (sheep vs goat) are removed. In the preview data this fixed 98 boxes and removed 109 of ~6,200 images |
-| Missing people | Open Images often leaves the farmer next to the cow unlabelled, which teaches the model to ignore people. A COCO detector (YOLO26m) adds the missing person boxes, never on top of an animal box |
+| Missing people | Open Images often leaves the farmer next to the cow unlabelled, or boxes one rider on an elephant and skips the second. That teaches the model to ignore people. A COCO detector (YOLO26m) adds the missing person boxes, never on top of an animal box |
 | Night copies | 30% of training images get an infrared-style copy: grey, IR-spot vignette, noise, blur, CLAHE. A few get a dark low-light colour copy instead |
 | Your own data / camera traps | Strongly recommended, see [§6](#6-accuracy-what-to-expect-and-how-to-improve-it) |
 
@@ -236,6 +237,8 @@ in accuracy comes from images taken by your own camera at your own site, especia
 | **buffalo** | Mostly African buffalo photos, plus a few water buffalo found by the classifier | Add photos of water buffalo |
 | **porcupine** | Many Open Images "porcupine" photos are really hedgehogs | Add camera-trap photos of crested porcupines (mostly seen at night) |
 | **leopard** | A few cheetahs are labelled as leopards | Harmless for deterrence |
+| **sheep vs goat** | Open Images sometimes labels the same animal as both; such photos are removed, but the two still get mixed up more than other pairs | Add your own photos of your sheep and goats |
+| **people far away** | A person smaller than ~20 px in the model input is often missed (more often at 320 px than at 416 px) | Use 416 px or larger if `suppress_if_person` matters at your site |
 | **all wild animals at night** | Few real IR images in Open Images | Camera-trap data (below) + your own captures |
 
 ### The improvement loop (recommended for the first weeks)
@@ -318,7 +321,7 @@ configs/classes.yaml      class list, data sources, label refinement rules
 configs/guard.yaml        runtime settings for the Pi
 animal_guard/             Pi runtime (no PyTorch): detector, camera, night, motion, deterrent, events, stream
 training/                 dataset building (Open Images, YOLO, COCO/LILA importers), refinement,
-                          night synthesis, training, export
+                          label clean-up, missing-person labels, night synthesis, training, export
 tools/                    benchmark, autolabel, make_sounds
 deploy/                   install script + systemd service
 notebooks/train_colab.ipynb   one-click training on a free GPU
