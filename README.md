@@ -209,6 +209,10 @@ For a phone notification, enable the `command` output in `configs/guard.yaml`
 5. **Best improvement: real night images.** Synthetic IR copies help, but real IR photos are
    better. Use camera-trap datasets and your own camera ([§6](#6-accuracy-what-to-expect-and-how-to-improve-it)).
 
+If switching happens at the wrong time, open the preview stream: it shows `b=` (brightness)
+and `s=` (colour saturation). Adjust `night.dark_level` / `night.ir_saturation`, or use
+`night.mode: schedule` with fixed times.
+
 Night tips: mount the IR lamp at least 30 cm from the camera (fewer insects in view, no glare).
 Keep spider webs off the lens (they glow in IR). Avoid pointing the camera at reflective surfaces.
 

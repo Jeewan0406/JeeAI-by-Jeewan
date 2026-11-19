@@ -50,6 +50,13 @@ def test_ir_lit_scene_stays_night_even_when_bright():
     assert n.update(colourful(200), 20)[0] == "day"
 
 
+def test_bright_grey_daylight_is_not_mistaken_for_ir():
+    n = NightController(night_cfg(hold_s=0), dry_run=True)
+    n.update(colourful(), 0)
+    assert n.update(ir_gray(200), 1)[0] == "day"   # fog / overcast: grey but very bright
+    assert n.update(ir_gray(110), 2)[0] == "night"  # typical IR-lit frame
+
+
 def test_ir_led_follows_mode():
     n = NightController(night_cfg(hold_s=0, ir_led_pin=27), dry_run=True)
     assert not n.ir_led.is_active

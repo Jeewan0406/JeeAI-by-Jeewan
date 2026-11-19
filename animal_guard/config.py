@@ -35,6 +35,7 @@ DEFAULTS: dict = {
         "dark_level": 45,           # mean brightness (0-255) below which it is night
         "bright_level": 90,         # brightness above which (with colour present) it is day again
         "ir_saturation": 14,        # mean saturation below this = monochrome = IR-lit scene = night
+        "ir_max_brightness": 150,   # ... but only if darker than this (bright + grey = fog / overcast day)
         "hold_s": 20,               # minimum time between day/night switches
         "schedule": {"start": "18:30", "end": "06:00"},
         "enhance": True,            # CLAHE + gamma on night frames before detection

@@ -61,7 +61,8 @@ class NightController:
             s, e = (dt.time.fromisoformat(c["schedule"][k]) for k in ("start", "end"))
             want = "night" if _in_window(dt.datetime.fromtimestamp(now).time(), s, e) else "day"
         else:
-            colourless = self.saturation < c["ir_saturation"]
+            # colourless = IR-lit. Very bright colourless frames are fog/overcast daylight, not IR.
+            colourless = self.saturation < c["ir_saturation"] and self.brightness < c["ir_max_brightness"]
             if self.mode == "day":
                 want = "night" if (self.brightness < c["dark_level"] or colourless) else "day"
             else:
