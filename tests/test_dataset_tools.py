@@ -72,6 +72,10 @@ def test_openimages_selection_balancing():
     assert "group" not in pos and "toy" not in pos
     assert neg == ["horse1"]
 
+    pos2, _, _ = build_selection(df, {"/m/dog": 1, "/m/tiger": 5}, {"/m/horse"}, max_per_class=10,
+                                 negatives=5, seed=0, extra={1: 4})
+    assert set(pos) < set(pos2) and len(pos2) == len(pos) + 4
+
 
 def _img(path, color=(40, 120, 200), size=(120, 160)):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -207,3 +211,12 @@ def test_merge_missing_person(cc):
     add = merge_missing(existing, cands, {person}, 0.3, 0.0005)
     assert len(add) == 1 and add[0].cls == person and add[0].cx == pytest.approx(0.75)
     assert merge_missing(existing + add, cands, {person}, 0.3, 0.0005) == []  # already has a person
+
+    # fill_present: add people Open Images skipped next to a labelled one, but not twice and
+    # not inside a same-class "group" box
+    labelled = existing + add + [Box.from_xyxy(person, 0.0, 0.6, 0.3, 1.0)]  # group box of a crowd
+    more = [Box.from_xyxy(person, 0.7, 0.2, 0.8, 0.46),    # same mahout -> skipped
+            Box.from_xyxy(person, 0.45, 0.05, 0.5, 0.15),  # second rider -> added
+            Box.from_xyxy(person, 0.05, 0.65, 0.12, 0.9)]  # one person of the crowd -> skipped
+    add2 = merge_missing(labelled, more, {person}, 0.3, 0.0005, fill_present=True)
+    assert len(add2) == 1 and add2[0].cx == pytest.approx(0.475)

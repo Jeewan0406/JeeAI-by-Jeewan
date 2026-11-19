@@ -6,8 +6,13 @@ has no "person" box. The model then learns that such people are background, and
 the validation set counts correct person detections as false alarms. A COCO
 detector (which knows people very well) adds the missing boxes.
 
-Rules: only for images that have no box of that class yet, only confident
-detections, and never on top of an existing box (a monkey is not a person).
+Open Images also often boxes one person and skips the rest (the second rider on
+an elephant, the crowd behind a cow), so with `fill_partial` images that already
+have people get their missing people too.
+
+Rules: only confident detections, never on top of an existing box (a monkey is
+not a person), and never inside an existing box of the same class (Open Images
+"group" boxes cover a whole crowd with one box).
 """
 
 from __future__ import annotations
@@ -18,15 +23,28 @@ from pathlib import Path
 from training.common import Box, ClassConfig, iou, list_images, read_labels, save_labels_and_night_copies
 
 
+def inside(a: Box, b: Box) -> float:
+    """Fraction of box a that lies inside box b."""
+    ax1, ay1, ax2, ay2 = a.xyxy()
+    bx1, by1, bx2, by2 = b.xyxy()
+    inter = max(0.0, min(ax2, bx2) - max(ax1, bx1)) * max(0.0, min(ay2, by2) - max(ay1, by1))
+    return inter / max(a.w * a.h, 1e-9)
+
+
 def merge_missing(boxes: list[Box], candidates: list[Box], targets: set[int], max_overlap: float,
-                  min_area: float) -> list[Box]:
-    """Boxes to add: candidates of a target class the image has no box of, not overlapping existing boxes."""
+                  min_area: float, fill_present: bool = False) -> list[Box]:
+    """Boxes to add: target-class candidates that overlap no existing box.
+
+    Without fill_present only classes the image has no box of are added; with it, missing
+    instances are added next to labelled ones (but not inside a same-class group box)."""
     present = {b.cls for b in boxes}
     add = []
     for c in candidates:
-        if c.cls not in targets or c.cls in present or c.w * c.h < min_area:
+        if c.cls not in targets or c.w * c.h < min_area or (c.cls in present and not fill_present):
             continue
         if any(iou(c, b) > max_overlap for b in boxes + add):
+            continue
+        if any(b.cls == c.cls and inside(c, b) > 0.5 for b in boxes):
             continue
         add.append(c)
     return add
@@ -50,6 +68,7 @@ def add_missing_labels(cc: ClassConfig, root: Path, splits=("train", "val"), dev
     min_area = float(cfg.get("min_area", 0.0005))
     imgsz = int(cfg.get("imgsz", 640))
     prefixes = tuple(cfg.get("sources", ["oi_", "aw_"]))
+    fill = bool(cfg.get("fill_partial", False))
 
     added, images = Counter(), Counter()
     for split in splits:
@@ -58,7 +77,7 @@ def add_missing_labels(cc: ClassConfig, root: Path, splits=("train", "val"), dev
             if not img.name.startswith(prefixes) or img.stem.endswith("_night"):
                 continue
             boxes = read_labels(root / "labels" / split / f"{img.stem}.txt")
-            if targets - {b.cls for b in boxes}:  # at least one target class still missing
+            if fill or targets - {b.cls for b in boxes}:  # else every target class is already labelled
                 todo.append(img)
         print(f"pseudo-labelling {len(todo)} {split} images with {model} ...")
         for n, img in enumerate(todo, 1):
@@ -75,7 +94,7 @@ def add_missing_labels(cc: ClassConfig, root: Path, splits=("train", "val"), dev
                 continue
             lp = root / "labels" / split / f"{img.stem}.txt"
             boxes = read_labels(lp)
-            add = merge_missing(boxes, cands, targets, max_overlap, min_area)
+            add = merge_missing(boxes, cands, targets, max_overlap, min_area, fill)
             if add:
                 save_labels_and_night_copies(root, lp, boxes + add)
                 images[split] += 1

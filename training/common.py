@@ -34,6 +34,7 @@ class ClassConfig:
     dedup_iou: float
     refine: dict = field(default_factory=dict)
     conflicts: dict = field(default_factory=dict)
+    openimages_extra: dict = field(default_factory=dict)  # class name -> extra images
     pseudo_labels: dict = field(default_factory=dict)
 
     @property
@@ -80,6 +81,7 @@ def load_class_config(path: str | os.PathLike = DEFAULT_CLASSES) -> ClassConfig:
         dedup_iou=float(cfg.get("dedup_iou", 0.7)),
         refine=cfg.get("refine") or {},
         conflicts=cfg.get("conflicts") or {},
+        openimages_extra=cfg.get("openimages_extra") or {},
         pseudo_labels=cfg.get("pseudo_labels") or {},
     )
 

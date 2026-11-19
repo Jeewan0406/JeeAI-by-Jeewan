@@ -112,7 +112,14 @@ pseudo_labels:
   max_overlap: 0.3        # skip if it overlaps an existing box (a monkey is not a person)
   min_area: 0.0005
   imgsz: 640
+  fill_partial: true      # also add the people Open Images skipped in images that box some people
   sources: [oi_, aw_]
+
+# Extra Open Images training photos for a class, on top of max-per-class. People are in
+# so many animal photos (riders, farmers) that their quota fills before any photo that is
+# mainly about people is picked, and the model forgets much of what it knew about people.
+openimages_extra:
+  person: 1500
 
 # Images that contain only these Open Images classes are added as "background"
 # images (no boxes). They teach the model that a horse is not a cow, a pig is
