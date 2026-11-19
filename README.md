@@ -55,6 +55,7 @@ Measured in this repository (4-core x86 cloud CPU, same code as on the Pi, 416×
 |---|---|
 | YOLO26n, NCNN, 4 threads | **21.9** |
 | YOLO26n, NCNN, 1 thread | 38.0 |
+| Included preview model (320×320), NCNN, 4 threads | 16.0 |
 
 A Raspberry Pi 4 is several times slower than this test machine. **Expect about 100–200 ms
 per frame at 416 px (5–10 detections per second), and about half that at 320 px.** For a
@@ -154,7 +155,8 @@ python -m training.export --weights runs/animals/weights/best.pt --imgsz 320x416
 ```bash
 git clone <this repository> animal-guard && cd animal-guard
 bash deploy/install_pi.sh                     # apt packages, venv, ncnn, sound files
-# copy the trained model folder to: models/animals/animals_ncnn_model/
+# a preview model is included in models/animals/ (see §6). After training your own,
+# replace the folder models/animals/animals_ncnn_model/ with the new one
 ```
 
 Test step by step:
@@ -227,6 +229,53 @@ Keep spider webs off the lens (they glow in IR). Avoid pointing the camera at re
 
 The model is trained on public photos. It will work out of the box, but **the biggest jump
 in accuracy comes from images taken by your own camera at your own site, especially at night.**
+
+### Accuracy of the included preview model
+
+`models/animals/` contains a **preview model** so the system works straight away. It was
+trained in this repository **on a CPU only**: 320 px input, about 300 Open Images photos per
+class plus 600 photos of people, about 5 hours of training in total (the final model
+averages the weights of two fine-tuning runs). The full recipe in
+[§3](#3-train-the-model) uses about 8× more data and a GPU, and should be clearly better.
+Replace the preview with your own trained model when you can.
+
+Measured on 702 held-out photos (1,152 boxes). "Night" is the same photos turned into
+synthetic infrared images, not real IR footage.
+
+| Class (**bold** = sound) | AP50 day | AP50 night | Found, day | Found, night | Boxes in test |
+|---|---|---|---|---|---|
+| person | 0.54 | 0.36 | 0.73 | 0.52 | 168 |
+| dog | 0.71 | 0.62 | 0.62 | 0.55 | 34 |
+| cat | 0.92 | 0.89 | 0.86 | 0.81 | 40 |
+| **monkey** | 0.79 | 0.74 | 0.78 | 0.68 | 54 |
+| **elephant** | 0.94 | 0.87 | 0.98 | 0.95 | 225 |
+| **tiger** | 0.92 | 0.82 | 1.00 | 1.00 | 15 |
+| **leopard** | 0.99 | 0.97 | 0.97 | 0.92 | 41 |
+| **deer** | 0.80 | 0.69 | 0.89 | 0.76 | 65 |
+| **bear** | 0.84 | 0.78 | 0.82 | 0.76 | 37 |
+| **fox** | 0.92 | 0.90 | 0.85 | 0.85 | 43 |
+| **porcupine** | 0.96 | 0.96 | 0.96 | 0.92 | 26 |
+| cow | 0.21 | 0.14 | 0.50 | 0.12 | 15 |
+| ox | 0.67 | 0.49 | 0.75 | 0.69 | 56 |
+| buffalo | 0.93 | 0.88 | 0.92 | 0.87 | 157 |
+| sheep | 0.62 | 0.38 | 0.78 | 0.67 | 53 |
+| goat | 0.44 | 0.33 | 0.55 | 0.36 | 29 |
+| hen | 0.54 | 0.45 | 0.75 | 0.56 | 24 |
+| rooster | 0.85 | 0.68 | 0.82 | 0.46 | 32 |
+| bird | 0.78 | 0.61 | 0.68 | 0.68 | 39 |
+| **all** | **0.76** | **0.66** | **0.84** | **0.75** | 1,152 |
+
+* AP50 is the standard detection score (1.0 = every animal found with the right label and no
+  false boxes). "Found" is the share of test photos containing the class in which the Pi
+  runtime finds it (confidence 0.35, night 0.30), the closest number to "does it trigger".
+* All deterrent animals score 0.79 or higher by day and 0.69 or higher at night (AP50). The
+  2-of-4 frame confirmation should lift the real trigger rate further, because an animal that stays in
+  view gets several chances.
+* Weak spots of the preview: **cow** (only 15 test boxes and few clean training photos), **goat**
+  vs sheep, **people** that are small or partly hidden, and a few odd mistakes (a close-up of a
+  shaggy white dog called "bird"; a wild bighorn sheep called "deer").
+* Small classes (tiger, cow: 15 boxes each) have noisy scores; ±0.1 is normal.
+* The Pi runtime (NCNN) was checked against PyTorch: identical detections on 60 of 60 test photos.
 
 ### Honest limits of the public data
 

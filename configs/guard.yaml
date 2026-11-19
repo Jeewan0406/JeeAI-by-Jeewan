@@ -7,7 +7,7 @@ model:
   threads: 4
   conf: 0.35                  # default confidence threshold
   class_conf:                 # per-class thresholds (raise for classes that false-alarm at your site)
-    person: 0.45
+    person: 0.35              # people often score 0.35-0.5; lower = suppress_if_person works more reliably
     bird: 0.40
     monkey: 0.40
     deer: 0.40
