@@ -111,7 +111,12 @@ class AnimalGuard:
         confirmed: set[str] = set()
         action = ""
         if run:
-            inp = self.night.enhance(frame) if night else frame
+            if night:
+                inp = self.night.enhance(frame)
+            elif self.cfg["night"]["day_grayscale"]:
+                inp = cv2.cvtColor(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+            else:
+                inp = frame
             raw = self.detector.detect(inp, conf=max(0.05, self.min_conf))
             self.last_detect = now
             self.stats["detector_runs"] += 1

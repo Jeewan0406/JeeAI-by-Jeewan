@@ -26,6 +26,7 @@ camera:
   hflip: false
   vflip: false
   night_max_exposure_ms: 120  # longer exposure at night = brighter but more motion blur
+  focus_distance_m: 10        # Camera Module 3 fixed focus (null = autofocus; AF hunts at night)
 
 night:
   mode: auto                  # auto | schedule | day | night
@@ -36,6 +37,7 @@ night:
   schedule: {start: "18:30", end: "06:00"}   # used when mode: schedule
   enhance: true
   grayscale: true
+  day_grayscale: false        # true for a NoIR camera WITHOUT IR-cut filter (pink daytime colours)
   conf_offset: -0.05
   # Switch an IR illuminator with the Pi (through a MOSFET/relay). Leave null if
   # your IR lamp has its own light sensor (most do).

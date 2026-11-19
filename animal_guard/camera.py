@@ -101,11 +101,13 @@ class _Grabber(FrameSource):
 
 
 class PiCamera2Source(_Grabber):
-    def __init__(self, width: int, height: int, fps: float, hflip=False, vflip=False, night_max_exposure_ms=120):
+    def __init__(self, width: int, height: int, fps: float, hflip=False, vflip=False, night_max_exposure_ms=120,
+                 focus_distance_m: float | None = 10.0):
         super().__init__()
         self.size, self.fps = (int(width), int(height)), float(fps)
         self.hflip, self.vflip = hflip, vflip
         self.night_max_us = int(night_max_exposure_ms * 1000)
+        self.focus_m = focus_distance_m
         self.cam = None
 
     def _open(self):
@@ -122,7 +124,21 @@ class PiCamera2Source(_Grabber):
         )
         self.cam.configure(cfg)
         self.cam.start()
+        self._set_focus()
         log.info("Picamera2 started %sx%s @ %.0f fps", *self.size, self.fps)
+
+    def _set_focus(self):
+        """Camera Module 3 has autofocus. Continuous AF hunts on dark, low-contrast IR scenes, so by
+        default the lens is fixed at `focus_distance_m`. At the detector's 416 px resolution, focusing at 10 m
+        keeps everything from about 1 m to infinity sharp enough."""
+        if "AfMode" not in self.cam.camera_controls:
+            return  # fixed-focus camera
+        from libcamera import controls
+
+        if self.focus_m:
+            self.cam.set_controls({"AfMode": controls.AfModeEnum.Manual, "LensPosition": 1.0 / float(self.focus_m)})
+        else:
+            self.cam.set_controls({"AfMode": controls.AfModeEnum.Continuous})
 
     def _grab(self):
         return self.cam.capture_array("main")
@@ -229,7 +245,8 @@ def open_source(cam_cfg: dict, override: str | None = None) -> FrameSource:
     s = str(src)
     if s == "picamera2":
         return PiCamera2Source(cam_cfg["width"], cam_cfg["height"], cam_cfg["fps"], cam_cfg["hflip"],
-                               cam_cfg["vflip"], cam_cfg["night_max_exposure_ms"]).start()
+                               cam_cfg["vflip"], cam_cfg["night_max_exposure_ms"],
+                               cam_cfg.get("focus_distance_m")).start()
     p = Path(s)
     if p.is_dir() or (p.suffix.lower() in VIDEO_EXTS and p.exists()):
         return FileSource(p).start()

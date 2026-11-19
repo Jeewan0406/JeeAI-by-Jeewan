@@ -28,6 +28,7 @@ DEFAULTS: dict = {
         "hflip": False,
         "vflip": False,
         "night_max_exposure_ms": 120,  # allow long exposures at night (picamera2 only)
+        "focus_distance_m": 10,     # Camera Module 3: fixed focus distance; null = continuous autofocus
     },
     "night": {
         "mode": "auto",             # auto | schedule | day | night
@@ -39,6 +40,7 @@ DEFAULTS: dict = {
         "enhance": True,            # CLAHE + gamma on night frames before detection
         "clahe_clip": 2.0,
         "grayscale": True,          # feed grey frames at night (matches IR training images)
+        "day_grayscale": False,     # also feed grey frames by day (NoIR camera without IR-cut = pink colours)
         "conf_offset": -0.05,       # night frames score lower; relax thresholds a little
         "ir_led_pin": None,         # BCM pin driving the IR illuminator (via MOSFET/relay), or null
         "ir_led_active_high": True,

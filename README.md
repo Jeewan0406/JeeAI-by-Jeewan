@@ -72,7 +72,7 @@ deterrent, 2–5 detections per second is plenty. Measure on your own Pi with:
 |---|---|---|
 | Computer | Raspberry Pi 4, 4 GB (2 GB works), 64-bit Raspberry Pi OS | |
 | Cooling | Heatsink + small fan | Constant AI work heats the CPU past 80 °C, and it then slows itself down |
-| Camera | **Raspberry Pi Camera Module 3 NoIR** (or *NoIR Wide*), or a camera with an automatic IR-cut filter | "NoIR" = sees infrared light, needed at night |
+| Camera | **Camera with an automatic IR-cut filter** (true colours by day, IR at night), or **Raspberry Pi Camera Module 3 NoIR** (or *NoIR Wide*) | Must see infrared light at night. A NoIR camera looks pink by day: set `night.day_grayscale: true` |
 | Night light | **850 nm IR illuminator** with built-in light sensor (12 V, 20–50 m range) | Invisible to most animals, bright for the camera |
 | Loud sound, option A | 12 V piezo siren / horn (110–120 dB) + relay module | Simplest, very loud |
 | Loud sound, option B | USB sound card / audio jack → 20–50 W amplifier (e.g. TPA3116) → horn speaker | Plays varied sounds (recommended against habituation) |
