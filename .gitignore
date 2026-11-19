@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+datasets/
+runs/
+events/
+capture/
+*.part
+# large training checkpoints; exported deploy models in models/ are tracked
+*.pt
+!models/**/*.pt
+yolo*.pt
+sounds/*.wav

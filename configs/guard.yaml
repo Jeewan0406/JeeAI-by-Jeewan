@@ -1,0 +1,105 @@
+# Animal Guard runtime configuration (Raspberry Pi).
+# Every key is optional; anything left out uses the default in animal_guard/config.py.
+# Relative paths are relative to the project folder.
+
+model:
+  path: models/animals/animals_ncnn_model   # NCNN folder (fastest on Pi 4) or an .onnx file
+  threads: 4
+  conf: 0.35                  # default confidence threshold
+  class_conf:                 # per-class thresholds (raise for classes that false-alarm at your site)
+    person: 0.45
+    bird: 0.40
+    monkey: 0.40
+    deer: 0.40
+    porcupine: 0.35
+    elephant: 0.35
+    tiger: 0.35
+    leopard: 0.35
+    bear: 0.35
+    fox: 0.35
+
+camera:
+  source: picamera2           # picamera2 | 0 (USB webcam) | rtsp://user:pass@ip/stream | video.mp4
+  width: 1280
+  height: 960                 # 4:3. Export the model with --imgsz 320x416 for ~25% more speed.
+  fps: 15
+  hflip: false
+  vflip: false
+  night_max_exposure_ms: 120  # longer exposure at night = brighter but more motion blur
+
+night:
+  mode: auto                  # auto | schedule | day | night
+  dark_level: 45
+  bright_level: 90
+  ir_saturation: 14
+  hold_s: 20
+  schedule: {start: "18:30", end: "06:00"}   # used when mode: schedule
+  enhance: true
+  grayscale: true
+  conf_offset: -0.05
+  # Switch an IR illuminator with the Pi (through a MOSFET/relay). Leave null if
+  # your IR lamp has its own light sensor (most do).
+  ir_led_pin: null
+  ircut_pin: null
+
+motion:
+  enabled: true
+  idle_interval_s: 2.0        # detector still runs every 2 s with no motion
+  active_hold_s: 15.0
+
+filter:
+  min_box_area: 0.0004
+  # Only react inside these areas (normalised 0-1 polygon points, x right, y down).
+  # Example: bottom 70% of the picture
+  # zones: [[[0, 0.3], [1, 0.3], [1, 1], [0, 1]]]
+  zones: []
+  ignore_zones: []
+
+confirm:
+  min_hits: 2                 # seen in 2 of the last 4 detector runs
+  window: 4
+  max_age_s: 4.0
+
+deterrent:
+  # Animals that trigger the loud sound. Everything else is only logged.
+  classes: [bear, deer, porcupine, elephant, tiger, leopard, fox, monkey]
+  duration_s: 10
+  max_continuous_s: 60
+  cooldown_s: 20
+  max_per_hour: 30
+  suppress_if_person: false   # true = stay quiet while a person is in view
+  outputs:
+    # 1) Relay module on GPIO17 (physical pin 11) switching a 12 V siren / horn.
+    - type: gpio
+      pin: 17
+      active_high: true       # many cheap relay boards are active-LOW: set false if the relay is on at boot
+      pattern: pulse          # steady | pulse (pulsing is more startling)
+      on_s: 0.6
+      off_s: 0.3
+    # 2) Sound files through the audio jack / USB sound card + amplifier + horn speaker.
+    - type: audio
+      player: aplay -q        # use "mpg123 -q" for mp3 files
+      files: [sounds/siren.wav, sounds/alarm_pulse.wav, sounds/warble.wav]
+      files_by_class:         # optional per-animal sounds (add your own recordings)
+        elephant: [sounds/siren.wav, sounds/warble.wav]
+    # 3) Optional phone notification (install curl, pick your own secret topic name):
+    # - type: command
+    #   cmd: "curl -s -d '{label} detected ({conf:.0%}) at {time}' https://ntfy.sh/CHANGE-ME-farm-alerts"
+
+events:
+  dir: events                 # events/events.csv + events/snapshots/*.jpg
+  save_snapshots: true
+  max_snapshots: 2000
+
+capture:                      # collect frames to retrain on YOUR camera (recommended for the first weeks)
+  enabled: false
+  dir: capture
+  every_s: 30
+
+stream:                       # live preview in a browser: http://<pi-ip>:8080/
+  enabled: false
+  port: 8080
+  user: admin
+  password: ""                # set one before enabling on a shared network
+
+log_level: INFO

@@ -1,0 +1,6 @@
+# Raspberry Pi runtime (no PyTorch needed).
+# numpy, OpenCV, PyYAML, gpiozero and picamera2 come from apt (see deploy/install_pi.sh)
+# so that they stay binary-compatible with Picamera2.
+ncnn>=1.0.20250503
+# Optional fallback backend for .onnx models:
+# onnxruntime>=1.17

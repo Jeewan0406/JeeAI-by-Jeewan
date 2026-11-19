@@ -1,0 +1,11 @@
+# PC / Google Colab: dataset building, training, export.
+ultralytics>=8.4.0      # YOLO26 + NCNN/ONNX export (pulls torch)
+pnnx                    # NCNN export backend
+onnx
+onnxslim
+onnxruntime
+pandas
+pyyaml
+opencv-python-headless
+ncnn                    # to test the exported model with the Pi runtime
+pytest

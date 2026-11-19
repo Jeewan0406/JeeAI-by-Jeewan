@@ -1,0 +1,108 @@
+# Master class list for the animal detector.
+#
+# The ORDER of `classes` defines the class ids inside the trained model.
+# Do not reorder or delete entries after training. To add a class (e.g. wild
+# boar, rhino, nilgai), append it to the end and retrain.
+#
+# For every class you can say where public training data comes from:
+#   openimages: Open Images V7 "boxable" class names (exact display names)
+#   coco:       category names in any COCO-format json (COCO 2017, LILA camera traps, Roboflow exports)
+#   aliases:    extra names that the YOLO / COCO importers accept for this class
+#
+# Classes with no public source (rooster, buffalo, ox) are filled by:
+#   * the ImageNet-classifier refinement step (see `refine` below), and
+#   * your own labelled images (strongly recommended; see README "Improve accuracy").
+
+classes:
+  - name: person
+    openimages: [Person, Man, Woman, Boy, Girl]
+    coco: [person, human, people]
+  - name: dog
+    openimages: [Dog]
+    coco: [dog, domestic dog]
+  - name: cat
+    openimages: [Cat]
+    coco: [cat, domestic cat]
+  - name: monkey
+    openimages: [Monkey]
+    aliases: [macaque, rhesus macaque, langur, baboon, primate]
+  - name: elephant
+    openimages: [Elephant]
+    coco: [elephant]
+    aliases: [asian elephant, african elephant]
+  - name: tiger
+    openimages: [Tiger]
+  - name: leopard
+    openimages: [Leopard]
+    aliases: [common leopard, snow leopard, clouded leopard]
+  - name: deer
+    # Add "Antelope" here if you also want to deter nilgai / blackbuck.
+    openimages: [Deer]
+    aliases: [sambar, chital, spotted deer, barking deer, muntjac, white-tailed deer, mule deer, red deer]
+  - name: bear
+    openimages: [Bear, Brown bear]
+    coco: [bear]
+    aliases: [black bear, american black bear, asiatic black bear, sloth bear, sun bear, brown bear]
+  - name: fox
+    openimages: [Fox]
+    aliases: [red fox, grey fox, gray fox, bengal fox]
+  - name: porcupine
+    openimages: [Porcupine]
+    aliases: [indian crested porcupine, crested porcupine, porcupines]
+  - name: cow
+    openimages: [Cattle]
+    coco: [cow, cattle]
+  - name: ox
+    # Open Images has no "ox"; its "Bull" boxes are the closest match (adult male cattle).
+    openimages: [Bull]
+    aliases: [bull, bullock, oxen]
+  - name: buffalo
+    # No Open Images class. Filled by the african-wildlife dataset, by the refinement
+    # step (cattle crops that an ImageNet classifier calls "water buffalo") and your own data.
+    aliases: [water buffalo, african buffalo, cape buffalo]
+  - name: sheep
+    openimages: [Sheep]
+    coco: [sheep]
+  - name: goat
+    openimages: [Goat]
+  - name: hen
+    # Open Images only has "Chicken"; the refinement step splits it into hen / rooster.
+    openimages: [Chicken]
+    aliases: [chicken]
+  - name: rooster
+    aliases: [cock, cockerel]
+  - name: bird
+    openimages: [Bird, Duck, Eagle, Falcon, Owl, Parrot, Sparrow, Magpie, Blue jay, Canary, Raven,
+                 Woodpecker, Goose, Swan, Turkey]
+    coco: [bird]
+    aliases: [birds, crow, pigeon, peacock, peafowl]
+
+# Open Images often boxes the same object twice: once with a generic label
+# ("Bird", "Person", "Cattle") and once with a specific one ("Chicken", "Man", "Bull").
+# When a generic box overlaps a box from another label by IoU >= dedup_iou,
+# the generic one is dropped. Same-class duplicates are always merged.
+openimages_generic: [Person, Bird, Cattle, Bear]
+dedup_iou: 0.7
+
+# Images that contain only these Open Images classes are added as "background"
+# images (no boxes). They teach the model that a horse is not a cow, a pig is
+# not a bear, and so on, which cuts false alarms.
+openimages_negatives: [Horse, Pig, Mule, Squirrel, Rabbit, Camel]
+
+# Label refinement with an ImageNet-1k classifier (ImageNet has "hen", "cock",
+# and "water_buffalo"). It only touches boxes that came from public data
+# (file prefixes below), never your own labels.
+refine:
+  classifier: yolo26m-cls.pt
+  sources: [oi_]
+  min_crop: 24          # skip boxes smaller than this (pixels, shorter side)
+  rules:
+    - classes: [hen, rooster]      # boxes labelled hen or rooster ...
+      choose:                      # ... become whichever ImageNet group scores higher
+        hen: [hen]
+        rooster: [cock]
+      min_score: 0.15              # if neither group reaches this, keep the original label
+    - classes: [cow, ox]
+      choose:
+        buffalo: [water_buffalo]
+      min_score: 0.85              # only when the classifier is very sure (black cattle score 0.5-0.8)

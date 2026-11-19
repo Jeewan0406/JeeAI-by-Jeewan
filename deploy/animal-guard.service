@@ -1,0 +1,18 @@
+[Unit]
+Description=Animal Guard - wildlife detector and deterrent
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__ROOT__
+ExecStart=__ROOT__/.venv/bin/python -m animal_guard --config __ROOT__/configs/guard.yaml
+Restart=always
+RestartSec=5
+# keep the detector from starving the camera thread / OS
+Nice=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
