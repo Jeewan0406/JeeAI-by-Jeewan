@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-11-29T08:50:56.221Z",
+  "updatedAt": "2026-11-29T17:52:46.436Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-11-28T11:45:10.224Z",
+      "lastRun": "2026-11-29T17:51:54.912Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-11-28T11:45:14.631Z",
+      "lastRun": "2026-11-29T17:52:00.807Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-11-29T17:52:00.807Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 45628,
+      "tokensIn": 343,
+      "tokensOut": 80,
+      "summary": "Plan: check today’s UTC date, find a notable event on that calendar day, then verify it in the Wikipedia article and summarize it in 150 words.I wasn’t able to check today’s date or research an event because the required tools were unavaila",
+      "path": "results/daily-fact/2026-11-29T17-52-00Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-11-29T17:51:54.912Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 5891,
+      "tokensIn": 323,
+      "tokensOut": 60,
+      "summary": "Plan: fetch the Hacker News RSS feed, compare its top stories with the previous digest, then write five concise linked summaries and label any new items.I need to read the Hacker News feed and the previous digest before I can prepare the co",
+      "path": "results/tech-digest/2026-11-29T17-51-54Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
