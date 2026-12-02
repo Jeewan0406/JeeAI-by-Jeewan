@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-01T11:52:19.281Z",
+  "updatedAt": "2026-12-02T10:56:00.556Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-11-30T22:36:24.693Z",
+      "lastRun": "2026-12-02T10:54:23.506Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-11-30T22:36:32.488Z",
+      "lastRun": "2026-12-02T10:54:29.640Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-02T10:54:29.640Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 1,
+      "ms": 90914,
+      "tokensIn": 786,
+      "tokensOut": 132,
+      "summary": "I’ll search Wikipedia for a notable event that happened on December 2.I’ll search Wikipedia for a notable event that happened on December 2.Today is December 2, 2026 . I’m unable to continue the requested research because the Wikipedia sear",
+      "path": "results/daily-fact/2026-12-02T10-54-29Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-02T10:54:23.506Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 6132,
+      "tokensIn": 323,
+      "tokensOut": 113,
+      "summary": "Plan: fetch the current Hacker News RSS feed, compare its top five stories with the previous digest, and report one plain English line and link per story, marking newly appearing stories.I’ll read the requested RSS feed to identify its curr",
+      "path": "results/tech-digest/2026-12-02T10-54-23Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
