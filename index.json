@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-04T08:38:17.549Z",
+  "updatedAt": "2026-12-04T17:59:19.229Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-03T13:26:40.337Z",
+      "lastRun": "2026-12-04T17:58:26.445Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-03T13:26:45.650Z",
+      "lastRun": "2026-12-04T17:58:38.330Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-04T17:58:38.330Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 40897,
+      "tokensIn": 343,
+      "tokensOut": 45,
+      "summary": "Plan: I’ll confirm today’s UTC date, find a notable event on its calendar day, and verify details in the Wikipedia article before writing a 150 word explanation.",
+      "path": "results/daily-fact/2026-12-04T17-58-38Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-04T17:58:26.445Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 11884,
+      "tokensIn": 323,
+      "tokensOut": 105,
+      "summary": "Plan: I’ll fetch the current HN RSS feed and the previous digest, then compare the five selected stories and mark any newcomers NEW.First, I’ll read the live Hacker News front page feed to identify its current top stories.I’m unable to comp",
+      "path": "results/tech-digest/2026-12-04T17-58-26Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
