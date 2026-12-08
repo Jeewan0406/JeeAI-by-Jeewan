@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-07T21:54:10.869Z",
+  "updatedAt": "2026-12-08T07:43:55.629Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-06T23:23:15.350Z",
+      "lastRun": "2026-12-08T07:43:04.713Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-06T23:23:22.265Z",
+      "lastRun": "2026-12-08T07:43:10.155Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-08T07:43:10.155Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 45473,
+      "tokensIn": 343,
+      "tokensOut": 77,
+      "summary": "Plan: confirm today’s UTC date, find a notable event for that calendar day, then verify it in the article and write a simple English explanation of about 150 words.I wasn’t able to use the requested lookup tools in this run, so I can’t veri",
+      "path": "results/daily-fact/2026-12-08T07-43-10Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-08T07:43:04.713Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 5441,
+      "tokensIn": 323,
+      "tokensOut": 76,
+      "summary": "Plan: I’ll fetch the current Hacker News RSS feed, compare its top five stories with the previous digest, then write a concise linked digest and label newly appearing stories.I’m fetching the Hacker News front page RSS feed to identify the ",
+      "path": "results/tech-digest/2026-12-08T07-43-04Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
