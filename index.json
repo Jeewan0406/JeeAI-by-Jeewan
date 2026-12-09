@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-09T05:46:51.649Z",
+  "updatedAt": "2026-12-09T21:01:20.083Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-08T07:43:04.713Z",
+      "lastRun": "2026-12-09T20:59:42.758Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-08T07:43:10.155Z",
+      "lastRun": "2026-12-09T21:00:19.426Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-09T21:00:19.426Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 1,
+      "ms": 60655,
+      "tokensIn": 790,
+      "tokensOut": 79,
+      "summary": "I’ll search Wikipedia for a notable science or history event that happened on December 9.",
+      "path": "results/daily-fact/2026-12-09T21-00-19Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-09T20:59:42.758Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 36666,
+      "tokensIn": 323,
+      "tokensOut": 71,
+      "summary": "Plan: fetch the Hacker News RSS feed, compare its top stories with the prior digest, then write five one line entries and mark any newcomers NEW.I wasn’t able to fetch the feed or compare it with the previous digest, so I can’t reliably ide",
+      "path": "results/tech-digest/2026-12-09T20-59-42Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
