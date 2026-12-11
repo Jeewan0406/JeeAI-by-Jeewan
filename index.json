@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-10T09:38:41.153Z",
+  "updatedAt": "2026-12-11T03:29:47.760Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-09T20:59:42.758Z",
+      "lastRun": "2026-12-11T03:28:57.052Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-09T21:00:19.426Z",
+      "lastRun": "2026-12-11T03:29:06.071Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-11T03:29:06.071Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 41687,
+      "tokensIn": 343,
+      "tokensOut": 81,
+      "summary": "Plan: confirm today’s date, then find and verify a notable event that occurred on this calendar day using Wikipedia.I’m unable to complete the research: the required get datetime , search wikipedia , and read wikipedia tools are not availab",
+      "path": "results/daily-fact/2026-12-11T03-29-06Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-11T03:28:57.052Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 9017,
+      "tokensIn": 323,
+      "tokensOut": 63,
+      "summary": "I’ll fetch the Hacker News RSS feed and compare its top stories with the previous digest.I couldn’t complete the digest: the RSS feed and previous digest weren’t accessible through the available tools, so I can’t verify the stories or mark ",
+      "path": "results/tech-digest/2026-12-11T03-28-57Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
