@@ -1,6 +1,6 @@
-description: Animal Guard preview model (YOLO26n, 19 classes, trained on CPU at 320 px)
+description: Animal Guard preview model (YOLO26n, 19 classes, CPU-trained, 16:9 input 192x320, fp16 weights)
 author: Ultralytics
-date: "2026-11-19T08:18:30.845920+00:00"
+date: "2026-12-11T07:29:24.940741+00:00"
 version: "8.4.215"
 license: AGPL-3.0 License (https://ultralytics.com/license)
 docs: https://docs.ultralytics.com
@@ -9,7 +9,7 @@ task: detect
 head: Detect
 batch: 1
 imgsz:
-- 320
+- 192
 - 320
 names:
   0: person
@@ -32,6 +32,6 @@ names:
   17: rooster
   18: bird
 args:
-  quantize: null
+  quantize: 16
 channels: 3
 end2end: false

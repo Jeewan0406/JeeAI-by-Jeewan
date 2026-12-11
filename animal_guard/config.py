@@ -18,12 +18,13 @@ DEFAULTS: dict = {
         "conf": 0.35,               # default minimum confidence
         "class_conf": {},           # per-class overrides, e.g. {person: 0.45, bird: 0.4}
         "iou": 0.5,
+        "max_fps": 0,               # 0 = as fast as possible; configs/guard.yaml uses 6 (saves heat and CPU)
         "agnostic_nms": False,      # False keeps e.g. 'leopard' even if 'cat' overlaps (safer for deterrence)
     },
     "camera": {
         "source": "picamera2",      # picamera2 | usb index (0) | rtsp/http url | video file | image folder
-        "width": 1280,
-        "height": 960,
+        "width": 640,               # 640x360 for 16:9 cameras (Camera Module 3), 640x480 for 4:3 (Module 2, HQ).
+        "height": 360,              # The model sees 320 px width anyway; the camera ISP scales for free.
         "fps": 15,
         "hflip": False,
         "vflip": False,

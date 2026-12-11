@@ -113,3 +113,50 @@ def test_repo_guard_yaml_is_valid():
     assert set(cfg["deterrent"]["classes"]) == {"bear", "deer", "porcupine", "elephant", "tiger", "leopard",
                                                 "fox", "monkey"}
     assert copy.deepcopy(cfg)
+
+
+def test_max_fps_caps_detector_runs(guard):
+    g = guard(model={"max_fps": 5}, motion={"enabled": False})
+    for i in range(30):  # 2 s of frames at 15 fps
+        g.process(FRAME, i / 15)
+    assert 9 <= g.detector.calls <= 11  # about 5 runs per second instead of 15
+    g.close()
+
+
+def test_max_fps_zero_runs_every_frame(guard):
+    g = guard(motion={"enabled": False})
+    for i in range(30):
+        g.process(FRAME, i / 15)
+    assert g.detector.calls == 30
+    g.close()
+
+
+def test_fit_report():
+    from animal_guard.detector import fit_report
+
+    waste, width = fit_report((360, 640), (320, 320))  # 16:9 camera, square model
+    assert waste == pytest.approx(0.4375) and width == pytest.approx(1.0)
+    waste, width = fit_report((360, 640), (192, 320))  # 16:9 camera, 16:9 model
+    assert waste < 0.07 and width == pytest.approx(1.0)
+    waste, width = fit_report((480, 640), (192, 320))  # 4:3 camera on the 16:9 model: animals 20% smaller
+    assert width == pytest.approx(0.8)
+    waste, width = fit_report((480, 640), (256, 320))  # 4:3 camera, 4:3 model
+    assert waste < 0.07 and width == pytest.approx(1.0)
+
+
+def test_warns_once_when_model_shape_does_not_fit(guard, caplog):
+    g = guard()
+    with caplog.at_level("WARNING"):
+        g._check_fit(FRAME)           # 4:3 frame on the 416x416 test model: wasted padding
+        g._check_fit(FRAME)
+    assert sum("grey padding" in r.message for r in caplog.records) == 1
+    g.close()
+
+
+def test_pi_check_decodes_throttle_flags():
+    from tools.pi_check import decode_throttled
+
+    assert decode_throttled(0x0) == []
+    flags = decode_throttled(0x50005)
+    assert any("under-voltage NOW" in f for f in flags) and any("throttled NOW" in f for f in flags)
+    assert any("since boot" in f for f in flags)

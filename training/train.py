@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--fraction", type=float, default=1.0, help="use only part of the train set")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--pi", action="store_true",
+                    help="export the two Raspberry Pi models shaped like a 16:9 and a 4:3 camera (width = --imgsz)")
     ap.add_argument("--export-imgsz", default=None, help="e.g. 320, 416 or 320x416 (h x w)")
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "models")
     a = ap.parse_args(argv)
@@ -80,7 +82,10 @@ def main(argv: list[str] | None = None) -> None:
     if not a.no_export:
         from training.export import export
 
-        export(best, a.export_imgsz or str(a.imgsz), a.out, name=a.name)
+        if a.pi:
+            export(best, a.export_imgsz or str(a.imgsz), a.out, name=a.name, formats=("ncnn",), pi=True)
+        else:
+            export(best, a.export_imgsz or str(a.imgsz), a.out, name=a.name)
 
 
 def evaluate(weights: Path, data: Path, imgsz: int) -> dict:

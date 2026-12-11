@@ -1,0 +1,37 @@
+description: Animal Guard preview model (YOLO26n, 19 classes, CPU-trained, 4:3 input 256x320, fp16 weights)
+author: Ultralytics
+date: "2026-12-11T07:29:21.563865+00:00"
+version: "8.4.215"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 256
+- 320
+names:
+  0: person
+  1: dog
+  2: cat
+  3: monkey
+  4: elephant
+  5: tiger
+  6: leopard
+  7: deer
+  8: bear
+  9: fox
+  10: porcupine
+  11: cow
+  12: ox
+  13: buffalo
+  14: sheep
+  15: goat
+  16: hen
+  17: rooster
+  18: bird
+args:
+  quantize: 16
+channels: 3
+end2end: false

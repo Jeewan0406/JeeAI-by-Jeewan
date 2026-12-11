@@ -28,7 +28,7 @@ You can change which animals trigger the sound in `configs/guard.yaml` without r
 4. [Install and run on the Raspberry Pi](#4-install-and-run-on-the-raspberry-pi)
 5. [Night detection: how it works](#5-night-detection-how-it-works)
 6. [Accuracy: what to expect and how to improve it](#6-accuracy-what-to-expect-and-how-to-improve-it)
-7. [Speed tuning](#7-speed-tuning)
+7. [Speed tuning and Pi 4 setup](#7-speed-tuning-and-pi-4-setup)
 8. [Safety and responsible use](#8-safety-and-responsible-use)
 9. [Project layout](#9-project-layout)
 
@@ -46,23 +46,34 @@ You can change which animals trigger the sound in `configs/guard.yaml` without r
   fast and uses little RAM.
 * **The detector does not run when nothing moves.** A motion check takes under 1 ms per frame.
   Without motion the detector runs only once every 2 s. This saves CPU, heat and power.
-* **416 px input** is the best balance for a Pi 4. 320 px is faster, 512/640 px reaches
-  further (see [§7](#7-speed-tuning)).
+* **A model shaped like the camera frame.** A square 320×320 input spends 44% of its work on grey
+  padding when the camera is 16:9 (and 20% when it is 4:3). The Pi models are exported as
+  **192×320 (16:9)** and **256×320 (4:3)**: the same width, so animals keep the same size and the
+  accuracy is the same (measured, see [§6](#6-accuracy-what-to-expect-and-how-to-improve-it)), but
+  20–40% less work.
+* **CPU only.** No AI HAT, Coral stick or GPU is used or needed: everything runs on the four CPU cores.
+  (The Raspberry Pi AI Kit / AI HAT needs the PCIe connector of a Pi 5, so a Pi 4 cannot use one anyway.)
+* **Width 320 px** is the included preview model. 416 px (the Colab recipe) reaches further but costs about
+  1.7× (see [§7](#7-speed-tuning-and-pi-4-setup)).
 
-Measured in this repository (4-core x86 cloud CPU, same code as on the Pi, 416×416):
+Measured in this repository (4-core x86 cloud CPU, same runtime code as on the Pi; milliseconds per frame,
+including resizing and decoding the result):
 
-| Model / runtime | ms per frame |
-|---|---|
-| YOLO26n, NCNN, 4 threads | **21.9** |
-| YOLO26n, NCNN, 1 thread | 38.0 |
-| Included preview model (320×320), NCNN, 4 threads | 16.0 |
+| YOLO26n, NCNN, 320 px wide | 1 thread | 4 threads |
+|---|---|---|
+| Square 320×320 (what it was before) | 22.6 | 15.4 |
+| 4:3 camera, 256×320 (`animals_ncnn_model_4x3`) | 18.5 (−18%) | 14.1 |
+| **16:9 camera, 192×320 (`animals_ncnn_model`, default)** | **15.1 (−33%)** | **11.5** |
+| *(for reference) square 416×416* | *38.0* | *21.9* |
 
-A Raspberry Pi 4 is several times slower than this test machine. **Expect about 100–200 ms
-per frame at 416 px (5–10 detections per second), and about half that at 320 px.** For a
-deterrent, 2–5 detections per second is plenty. Measure on your own Pi with:
+The single-thread column is the better guide for a Pi, because the work there is spread over fewer, slower
+cores. A Raspberry Pi 4 is several times slower than this test machine, and **I could not measure on a real
+Pi from here.** A rough guess is 50–100 ms per frame, so 10 detections per second or more. For a
+deterrent, 2–5 detections per second is plenty (`model.max_fps: 6`). Measure on your own Pi with:
 
 ```bash
 .venv/bin/python -m tools.benchmark --model models/animals/animals_ncnn_model
+.venv/bin/python -m tools.pi_check          # read-only check: 64-bit OS, RAM, heat, power, camera, model
 ```
 
 ---
@@ -73,7 +84,7 @@ deterrent, 2–5 detections per second is plenty. Measure on your own Pi with:
 |---|---|---|
 | Computer | Raspberry Pi 4, 4 GB (2 GB works), 64-bit Raspberry Pi OS | |
 | Cooling | Heatsink + small fan | Constant AI work heats the CPU past 80 °C, and it then slows itself down |
-| Camera | **Camera with an automatic IR-cut filter** (true colours by day, IR at night), or **Raspberry Pi Camera Module 3 NoIR** (or *NoIR Wide*) | Must see infrared light at night. A NoIR camera looks pink by day: set `night.day_grayscale: true` |
+| Camera | **Raspberry Pi Camera Module 3 NoIR** (or *NoIR Wide*), or any camera with an automatic IR-cut filter (true colours by day, IR at night) | Must see infrared light at night. A NoIR camera looks pink by day: set `night.day_grayscale: true`. Module 3 is 16:9; Camera Module 2 and the HQ Camera are 4:3 (see [§4](#4-install-and-run-on-the-raspberry-pi)) |
 | Night light | **850 nm IR illuminator** with built-in light sensor (12 V, 20–50 m range) | Invisible to most animals, bright for the camera |
 | Loud sound, option A | 12 V piezo siren / horn (110–120 dB) + relay module | Simplest, very loud |
 | Loud sound, option B | USB sound card / audio jack → 20–50 W amplifier (e.g. TPA3116) → horn speaker | Plays varied sounds (recommended against habituation) |
@@ -99,7 +110,7 @@ pin 11 (GPIO17) ───────────────► IN          COM
 ### How far can it see?
 
 An animal needs to be roughly **20 pixels** wide in the model input to be detected
-reliably. With the 416 px model:
+reliably. With a 416 px wide model (the included preview is 320 px wide: take about a quarter off these distances):
 
 | Camera | Deer / leopard (~1.5 m long) | Porcupine / fox (~0.7 m) | Elephant (~3 m) |
 |---|---|---|---|
@@ -122,7 +133,7 @@ On your own PC with an NVIDIA GPU:
 ```bash
 pip install -r requirements-train.txt
 python -m training.prepare_dataset all          # ~30k images into datasets/animals (~8 GB)
-python -m training.train --epochs 120           # trains, evaluates day+night, exports to models/animals/
+python -m training.train --epochs 120 --pi      # trains, evaluates day+night, exports the two Pi models to models/animals/
 ```
 
 ### Where the training data comes from
@@ -142,10 +153,11 @@ python -m training.train --epochs 120           # trains, evaluates day+night, e
 `training.train` reports mAP on normal validation images **and** on a separate all-night
 validation set (`day_night_metrics.json`), so you can see how well night works.
 
-Export options (for example a rectangular input that matches a 4:3 camera, about 25% faster):
+Export options:
 
 ```bash
-python -m training.export --weights runs/animals/weights/best.pt --imgsz 320x416
+python -m training.export --weights runs/animals/weights/best.pt --pi --imgsz 416   # the two Pi camera models (16:9 and 4:3)
+python -m training.export --weights runs/animals/weights/best.pt --imgsz 320x416    # one model, any height x width
 ```
 
 ---
@@ -156,12 +168,29 @@ python -m training.export --weights runs/animals/weights/best.pt --imgsz 320x416
 git clone <this repository> animal-guard && cd animal-guard
 bash deploy/install_pi.sh                     # apt packages, venv, ncnn, sound files
 # a preview model is included in models/animals/ (see §6). After training your own,
-# replace the folder models/animals/animals_ncnn_model/ with the new one
+# replace the folders models/animals/animals_ncnn_model* with the new ones
 ```
+
+**Pick the model and camera size that match your camera** (`configs/guard.yaml`):
+
+| Camera | `model.path` | `camera.width` × `camera.height` |
+|---|---|---|
+| Camera Module 3 (16:9), most USB / IP cameras | `models/animals/animals_ncnn_model` (192×320) | 640 × 360 (default) |
+| Camera Module 2, HQ Camera (4:3) | `models/animals/animals_ncnn_model_4x3` (256×320) | 640 × 480 |
+
+A mismatch still works, but the program prints a warning: a 4:3 picture on the 16:9 model makes animals 20%
+smaller, and a square model wastes up to 44% of its work. The camera's own hardware scaler produces the 640-px
+picture for free, so a bigger picture would only cost CPU (copying, motion check, snapshots) and gain nothing:
+the model sees 320 px anyway. If the picture at this size shows a clearly smaller field of view than at a
+bigger size (the camera chose a cropped sensor mode), set 1280 × 720 (16:9) or 1280 × 960 (4:3); detection works
+the same, it just costs more CPU.
 
 Test step by step:
 
 ```bash
+# 0) check the Pi itself (read-only): 64-bit OS, free RAM, heat, power supply, camera, model
+.venv/bin/python -m tools.pi_check
+
 # 1) does the siren / sound work? (sounds the alarm once for 10 s)
 .venv/bin/python -m animal_guard --test-deterrent
 
@@ -233,7 +262,7 @@ in accuracy comes from images taken by your own camera at your own site, especia
 ### Accuracy of the included preview model
 
 `models/animals/` contains a **preview model** so the system works straight away. It was
-trained in this repository **on a CPU only**: 320 px input, about 300 Open Images photos per
+trained in this repository **on a CPU only**: 320 px wide input (exported as 192×320 for 16:9 cameras and 256×320 for 4:3 cameras), about 300 Open Images photos per
 class plus 600 photos of people, about 5 hours of training in total (the final model
 averages the weights of two fine-tuning runs). The full recipe in
 [§3](#3-train-the-model) uses about 8× more data and a GPU, and should be clearly better.
@@ -275,7 +304,10 @@ synthetic infrared images, not real IR footage.
   vs sheep, **people** that are small or partly hidden, and a few odd mistakes (a close-up of a
   shaggy white dog called "bird"; a wild bighorn sheep called "deer").
 * Small classes (tiger, cow: 15 boxes each) have noisy scores; ±0.1 is normal.
-* The Pi runtime (NCNN) was checked against PyTorch: identical detections on 60 of 60 test photos.
+* The two camera-shaped Pi models use the same weights as the square model. On identical crops of the test photos
+  (day and synthetic night) the scores match: mAP50 0.591 (square) vs 0.593 (16:9) and 0.657 vs 0.659 (4:3),
+  and the 16-bit weights give 0.592. The Pi runtime (NCNN) was checked against PyTorch: identical detections on
+  80 of 80 test crops for both models (confidence within 0.015).
 
 ### Honest limits of the public data
 
@@ -335,15 +367,38 @@ rebuild the dataset and retrain. Then add it to `deterrent.classes` if it should
 
 ---
 
-## 7. Speed tuning
+## 7. Speed tuning and Pi 4 setup
 
-| Change | Effect |
+What is already tuned for a Pi 4 (4 GB), CPU only:
+
+| Setting | Effect |
 |---|---|
-| `--imgsz 320` at export (and training) | ~1.7× faster than 416, shorter detection range |
-| `--imgsz 320x416` (4:3 camera) / `256x416` (16:9) | Same range as 416, ~25–40% faster (no wasted padding) |
+| Camera-shaped model (`--pi`) | 33% less time (16:9) or 18% (4:3) than a square model of the same width, same accuracy (measured in [§1](#1-why-this-model-is-the-efficient-choice)) |
+| NCNN, fp16 weight file | Model file 4.8 MB instead of 9.6 MB, same accuracy. A Pi 4 expands it to 32-bit when it loads |
+| `camera.width/height: 640×360` | The camera's hardware scaler does the resizing. Per frame the CPU work around the model falls from 8.8 ms to 2.2 ms here (more on a Pi), and a frame is 0.7 MB instead of 3.7 MB |
+| `model.max_fps: 6` | At most 6 detector runs per second while something moves. A Pi 4 running flat out gets hot and throttles; this keeps it cool and leaves CPU for the camera. Confirming an animal (2 of 4 runs) still takes about 0.5 s. In the 33 s test the detector ran on 165 of 495 frames and still sounded both alarms |
 | `motion.enabled: true` (default) | Detector idles while nothing moves |
-| `model.threads: 3` | Leaves a core free, if the camera stutters |
-| Heatsink + fan | Prevents thermal throttling (watch the `cpu=` value in the log) |
+| `model.threads: 4` | Use `3` if the camera stutters |
+| Memory | The program peaks at about 105 MB (measured), far below the 4 GB. `MemoryMax=1G` in the service file stops a bug from filling the Pi |
+| Wider model (`--pi --imgsz 416`) | About 1.7× slower, but reaches about 30% further |
+
+What I would **not** do: **int8 quantisation** (the Pi 4's Cortex-A72 cores have no int8 dot-product
+instructions, so the gain is small and the accuracy risk real) and **Vulkan / GPU** (the Pi 4 GPU is not
+usable for this).
+
+### Set up the Pi itself
+
+1. **Raspberry Pi OS Lite, 64-bit** (no desktop). The desktop costs about 300 MB of RAM and some CPU. If you
+   already have the desktop: `sudo raspi-config` → System Options → Boot → Console.
+2. **Heatsink and fan.** Above 80 °C the Pi slows itself down. Check with `vcgencmd get_throttled`:
+   `0x0` is good.
+3. **Official 5 V / 3 A power supply** and a short, thick cable. Under-voltage also slows the CPU. (The siren
+   and IR lamp use their own 12 V supply, [§2](#2-hardware-and-wiring).)
+4. Run `.venv/bin/python -m tools.pi_check` (read-only). It lists what to fix.
+5. *Optional, with a good fan:* overclock the Pi 4 from 1.5 GHz to 2.0 GHz. In `/boot/firmware/config.txt` add
+   `over_voltage_delta=50000` and `arm_freq=2000`, then reboot (check the current Raspberry Pi documentation
+   first). This should make detection about 30% faster. I could not test it; if `pi_check` or
+   `vcgencmd get_throttled` shows problems, remove the lines.
 
 ---
 
@@ -371,7 +426,7 @@ configs/guard.yaml        runtime settings for the Pi
 animal_guard/             Pi runtime (no PyTorch): detector, camera, night, motion, deterrent, events, stream
 training/                 dataset building (Open Images, YOLO, COCO/LILA importers), refinement,
                           label clean-up, missing-person labels, night synthesis, training, export
-tools/                    benchmark, autolabel, make_sounds
+tools/                    benchmark, pi_check (Pi health check), autolabel, make_sounds
 deploy/                   install script + systemd service
 notebooks/train_colab.ipynb   one-click training on a free GPU
 tests/                    pytest suite (python -m pytest)

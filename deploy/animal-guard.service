@@ -12,6 +12,8 @@ Restart=always
 RestartSec=5
 # keep the detector from starving the camera thread / OS
 Nice=5
+# The program needs about 150-250 MB. A cap keeps a bug from filling the 4 GB Pi (it is restarted instead).
+MemoryMax=1G
 Environment=PYTHONUNBUFFERED=1
 
 [Install]

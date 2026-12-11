@@ -3,8 +3,13 @@
 # Relative paths are relative to the project folder.
 
 model:
-  path: models/animals/animals_ncnn_model   # NCNN folder (fastest on Pi 4) or an .onnx file
+  # NCNN folder (fastest on Pi 4). Pick the model that is shaped like your camera frame:
+  #   models/animals/animals_ncnn_model       16:9 camera: Camera Module 3 (192x320 input)
+  #   models/animals/animals_ncnn_model_4x3   4:3 camera: Camera Module 2 or HQ Camera (256x320 input)
+  path: models/animals/animals_ncnn_model
   threads: 4
+  max_fps: 6                  # most detector runs per second. A Pi 4 running flat out gets hot and throttles;
+                              #   6 per second still confirms an animal (2 of 4 runs) in about 0.5 s.
   conf: 0.35                  # default confidence threshold
   class_conf:                 # per-class thresholds (raise for classes that false-alarm at your site)
     person: 0.35              # people often score 0.35-0.5; lower = suppress_if_person works more reliably
@@ -20,8 +25,10 @@ model:
 
 camera:
   source: picamera2           # picamera2 | 0 (USB webcam) | rtsp://user:pass@ip/stream | video.mp4
-  width: 1280
-  height: 960                 # 4:3. Export the model with --imgsz 320x416 for ~25% more speed.
+  width: 640                  # 640x360 = 16:9 (Camera Module 3). For Camera Module 2 / HQ use 640 x 480 (4:3)
+  height: 360                 #   and the animals_ncnn_model_4x3 model. The model input is only 320 px wide, and the
+                              #   camera's own hardware scaler resizes for free, so a bigger picture costs CPU
+                              #   (copy, motion gate, snapshots, stream) and gains nothing.
   fps: 15
   hflip: false
   vflip: false

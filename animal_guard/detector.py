@@ -57,6 +57,17 @@ def letterbox(img: np.ndarray, new_hw: tuple[int, int], color: int = 114):
     return img, r, (left, top)
 
 
+def fit_report(frame_hw: tuple[int, int], input_hw: tuple[int, int]) -> tuple[float, float]:
+    """How a camera frame sits in the model input after letterboxing.
+
+    Returns (waste, width_fraction): the share of the model input that is grey padding, and how much of the
+    model width the frame fills. A square model on a 16:9 camera wastes 0.44; a 16:9 frame on a 4:3 model
+    wastes 0.30; a 4:3 frame on a 16:9 model fills only 0.8 of the width (animals look 20% smaller)."""
+    (h, w), (nh, nw) = frame_hw, input_hw
+    r = min(nh / h, nw / w)
+    return 1 - (r * h * r * w) / (nh * nw), r * w / nw
+
+
 def _nms(boxes_xyxy: np.ndarray, scores: np.ndarray, classes: np.ndarray, iou: float,
          agnostic: bool) -> np.ndarray:
     if len(boxes_xyxy) == 0:

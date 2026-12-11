@@ -220,3 +220,11 @@ def test_merge_missing_person(cc):
             Box.from_xyxy(person, 0.05, 0.65, 0.12, 0.9)]  # one person of the crowd -> skipped
     add2 = merge_missing(labelled, more, {person}, 0.3, 0.0005, fill_present=True)
     assert len(add2) == 1 and add2[0].cx == pytest.approx(0.475)
+
+
+def test_pi_variants_follow_the_camera_shape():
+    from training.export import pi_variants
+
+    assert pi_variants(320) == (("_4x3", "256x320"), ("", "192x320"))
+    assert pi_variants(416) == (("_4x3", "320x416"), ("", "256x416"))
+    assert pi_variants(640) == (("_4x3", "480x640"), ("", "384x640"))

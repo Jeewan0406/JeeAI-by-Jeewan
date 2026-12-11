@@ -14,7 +14,7 @@ import numpy as np
 from animal_guard.camera import FrameSource, open_source
 from animal_guard.config import resolve_path
 from animal_guard.confirm import TemporalConfirmer
-from animal_guard.detector import Detection, Detector
+from animal_guard.detector import Detection, Detector, fit_report
 from animal_guard.deterrent import Deterrent, build_outputs
 from animal_guard.events import EventLogger, FrameCollector, draw
 from animal_guard.lowlight import NightController
@@ -53,6 +53,17 @@ def cpu_temp() -> float | None:
         return None
 
 
+def rss_mb() -> float | None:
+    """Memory this program holds in RAM (Linux). A Pi 4 with 4 GB should show well under 300 MB."""
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) / 1024.0
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 class AnimalGuard:
     def __init__(self, cfg: dict, source: str | None = None, dry_run: bool = False, show: bool = False,
                  save_dir: str | None = None):
@@ -67,6 +78,9 @@ class AnimalGuard:
         self.class_conf = dict(m["class_conf"])
         self.default_conf = float(m["conf"])
         self.min_conf = min([self.default_conf, *self.class_conf.values()]) + min(0.0, cfg["night"]["conf_offset"])
+        max_fps = float(m.get("max_fps", 0) or 0)
+        self.min_gap = 1.0 / max_fps if max_fps > 0 else 0.0  # shortest time between two detector runs
+        self._fit_checked = False
         self.night = NightController(cfg["night"], dry_run)
         self.motion = MotionGate(cfg["motion"])
         c = cfg["confirm"]
@@ -106,6 +120,8 @@ class AnimalGuard:
             self.active_until = now + mcfg["active_hold_s"]
         run = (not mcfg["enabled"]) or moved or now < self.active_until or \
             now - self.last_detect >= mcfg["idle_interval_s"]
+        if run and now - self.last_detect < self.min_gap:
+            run = False  # max_fps: a Pi 4 that runs the detector flat out all night gets hot and throttles
 
         dets: list[Detection] = []
         confirmed: set[str] = set()
@@ -172,6 +188,8 @@ class AnimalGuard:
                     if self._source.finished:
                         break
                     continue
+                if not self._fit_checked:
+                    self._check_fit(frame)
                 now = ts if not self._source.live else time.time()
                 dets, confirmed, action = self.process(frame, now)
                 self.stats["frames"] += 1
@@ -200,12 +218,30 @@ class AnimalGuard:
         self._report()
         return self.stats
 
+    def _check_fit(self, frame: np.ndarray) -> None:
+        """Warn once if the model input is shaped differently from the camera frame (wasted work or range)."""
+        if self._fit_checked:
+            return
+        self._fit_checked = True
+        waste, width = fit_report(frame.shape[:2], self.detector.input_hw)
+        problems = []
+        if waste > 0.2:
+            problems.append(f"{waste * 100:.0f}% of the model's work is spent on grey padding")
+        if width < 0.85:
+            problems.append(f"animals appear {100 - width * 100:.0f}% smaller than they could")
+        if problems:
+            h, w = frame.shape[:2]
+            ih, iw = self.detector.input_hw
+            log.warning("camera frames are %dx%d but the model input is %dx%d: %s. Use a model shaped like the "
+                        "camera (python -m training.export --pi): models/animals/animals_ncnn_model for 16:9 "
+                        "cameras, animals_ncnn_model_4x3 for 4:3.", w, h, iw, ih, " and ".join(problems))
+
     def _report(self):
         runs = max(1, self.stats["detector_runs"])
-        t = cpu_temp()
-        log.info("frames=%d detector_runs=%d avg_infer=%.0fms alarms=%d mode=%s%s", self.stats["frames"],
+        t, mem = cpu_temp(), rss_mb()
+        log.info("frames=%d detector_runs=%d avg_infer=%.0fms alarms=%d mode=%s%s%s", self.stats["frames"],
                  self.stats["detector_runs"], self.stats["infer_ms"] / runs, self.stats["alarms"], self.night.mode,
-                 f" cpu={t:.0f}C" if t else "")
+                 f" cpu={t:.0f}C" if t else "", f" ram={mem:.0f}MB" if mem else "")
         if t and t > 80:
             log.warning("CPU is throttling hot (%.0f C): add a heatsink/fan or lower model.threads", t)
 
