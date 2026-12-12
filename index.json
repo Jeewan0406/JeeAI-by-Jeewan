@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-11T20:53:43.780Z",
+  "updatedAt": "2026-12-12T11:07:30.621Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-11T03:28:57.052Z",
+      "lastRun": "2026-12-12T11:06:40.700Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-11T03:29:06.071Z",
+      "lastRun": "2026-12-12T11:06:44.832Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-12T11:06:44.832Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 45787,
+      "tokensIn": 343,
+      "tokensOut": 65,
+      "summary": "I’ll check today’s UTC date, then look up a notable event for that calendar day on Wikipedia and read its article.I’ll verify the current date in UTC so I use the correct calendar day.",
+      "path": "results/daily-fact/2026-12-12T11-06-44Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-12T11:06:40.700Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 4130,
+      "tokensIn": 323,
+      "tokensOut": 60,
+      "summary": "I’ll fetch the Hacker News RSS feed and compare its top stories with the previous digest.I couldn’t retrieve the Hacker News feed because the fetch tool wasn’t available in this session, so I can’t reliably identify or compare the five stor",
+      "path": "results/tech-digest/2026-12-12T11-06-40Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
