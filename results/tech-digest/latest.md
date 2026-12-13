@@ -1,10 +1,10 @@
 # Daily tech digest
 
-- **When:** Sat, 12 Dec 2026 11:06:40 GMT
+- **When:** Sun, 13 Dec 2026 17:43:20 GMT
 - **Model:** jeea-free:openai
 - **Tool steps:** 0
-- **Time:** 4.1 s
+- **Time:** 4.6 s
 
 ---
 
-I’ll fetch the Hacker News RSS feed and compare its top stories with the previous digest.I couldn’t retrieve the Hacker News feed because the fetch tool wasn’t available in this session, so I can’t reliably identify or compare the five stories.
+I’ll read the current HN RSS feed and the prior digest, then compare the stories.First I’ll fetch the Hacker News front-page feed to identify the current top stories and links.I wasn’t able to complete the digest because the required feed and previous-result tools weren’t available in this run.

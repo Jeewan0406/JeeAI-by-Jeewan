@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-13T02:54:55.442Z",
+  "updatedAt": "2026-12-13T17:44:09.998Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-12T11:06:40.700Z",
+      "lastRun": "2026-12-13T17:43:20.103Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-12T11:06:44.832Z",
+      "lastRun": "2026-12-13T17:43:24.761Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-13T17:43:24.761Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 45235,
+      "tokensIn": 343,
+      "tokensOut": 32,
+      "summary": "Plan: confirm today’s date, then find and verify a notable event on this calendar day using Wikipedia.",
+      "path": "results/daily-fact/2026-12-13T17-43-24Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-13T17:43:20.103Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 0,
+      "ms": 4648,
+      "tokensIn": 323,
+      "tokensOut": 85,
+      "summary": "I’ll read the current HN RSS feed and the prior digest, then compare the stories.First I’ll fetch the Hacker News front page feed to identify the current top stories and links.I wasn’t able to complete the digest because the required feed a",
+      "path": "results/tech-digest/2026-12-13T17-43-20Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
