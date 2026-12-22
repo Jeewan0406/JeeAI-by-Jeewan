@@ -1,22 +1,40 @@
 {
-  "updatedAt": "2026-12-21T18:57:40.956Z",
+  "updatedAt": "2026-12-22T01:26:43.511Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-20T22:24:12.641Z",
+      "lastRun": "2026-12-22T01:25:55.859Z",
       "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-20T22:24:14.015Z",
+      "lastRun": "2026-12-22T01:25:57.956Z",
       "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-22T01:25:57.956Z",
+      "status": "error",
+      "ms": 45554,
+      "error": "HTTP 400: {\"success\":false,\"error\":{\"message\":\"Invalid model or alias: \\\"openai/gpt-6-luna:classic\\\". Must be a valid model name or alias.\",\"code\":\"BAD_REQUEST\",\"timestamp\":\"2026-12-22T01:26:42.697Z\"},\"status\":400}",
+      "path": "results/daily-fact/2026-12-22T01-25-57Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-22T01:25:55.859Z",
+      "status": "error",
+      "ms": 2095,
+      "error": "HTTP 400: {\"success\":false,\"error\":{\"message\":\"Invalid model or alias: \\\"openai/gpt-6-luna:classic\\\". Must be a valid model name or alias.\",\"code\":\"BAD_REQUEST\",\"timestamp\":\"2026-12-22T01:25:57.192Z\"},\"status\":400}",
+      "path": "results/tech-digest/2026-12-22T01-25-55Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
