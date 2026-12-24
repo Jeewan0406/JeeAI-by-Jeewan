@@ -1,22 +1,44 @@
 {
-  "updatedAt": "2026-12-23T21:59:02.184Z",
+  "updatedAt": "2026-12-24T02:46:42.407Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-23T02:20:40.999Z",
-      "lastStatus": "error",
+      "lastRun": "2026-12-24T02:39:02.087Z",
+      "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-23T02:20:43.115Z",
+      "lastRun": "2026-12-24T02:42:12.866Z",
       "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-24T02:42:12.866Z",
+      "status": "error",
+      "ms": 269540,
+      "error": "HTTP 413: {\"status\":413,\"success\":false,\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long prompts and every model with a Pollinations API key at https://enter.polli",
+      "path": "results/daily-fact/2026-12-24T02-42-12Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-24T02:39:02.087Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 4,
+      "ms": 190777,
+      "tokensIn": 16830,
+      "tokensOut": 594,
+      "summary": "I have the full list of stories from the current Hacker News front page (RSS). The last digest was from Sun, 13 Dec 2026 and appears to have no stored story titles (only metadata), so I cannot definitively compare, but I will present the 5 ",
+      "path": "results/tech-digest/2026-12-24T02-39-02Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
