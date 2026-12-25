@@ -1,22 +1,44 @@
 {
-  "updatedAt": "2026-12-24T22:55:04.739Z",
+  "updatedAt": "2026-12-25T03:14:12.094Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-24T02:39:02.087Z",
-      "lastStatus": "ok",
+      "lastRun": "2026-12-25T03:07:13.370Z",
+      "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-24T02:42:12.866Z",
-      "lastStatus": "error",
+      "lastRun": "2026-12-25T03:10:17.790Z",
+      "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-25T03:10:17.790Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 4,
+      "ms": 234303,
+      "tokensIn": 6258,
+      "tokensOut": 532,
+      "summary": "Today is Friday, 25 December 2026 . I searched Wikipedia for notable scientific or historical events on this calendar day. I found several articles, but one clear match is Timeline of scientific discoveries , which lists breakthroughs by da",
+      "path": "results/daily-fact/2026-12-25T03-10-17Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-25T03:07:13.370Z",
+      "status": "error",
+      "ms": 184419,
+      "error": "HTTP 413: {\"status\":413,\"success\":false,\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long prompts and every model with a Pollinations API key at https://enter.polli",
+      "path": "results/tech-digest/2026-12-25T03-07-13Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
