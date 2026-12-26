@@ -1,22 +1,44 @@
 {
-  "updatedAt": "2026-12-26T03:00:15.659Z",
+  "updatedAt": "2026-12-26T10:06:11.350Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-25T03:07:13.370Z",
+      "lastRun": "2026-12-26T09:59:08.268Z",
       "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-25T03:10:17.790Z",
+      "lastRun": "2026-12-26T10:02:12.590Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-26T10:02:12.590Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 4,
+      "ms": 238758,
+      "tokensIn": 8855,
+      "tokensOut": 634,
+      "summary": "December 26 in Science History: The Discovery of Octonions On December 26, 1843, Irish mathematician John T. Graves wrote a letter to his friend William Rowan Hamilton announcing his discovery of octonions. While Hamilton had discovered qua",
+      "path": "results/daily-fact/2026-12-26T10-02-12Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-26T09:59:08.268Z",
+      "status": "error",
+      "ms": 184320,
+      "error": "HTTP 413: {\"status\":413,\"success\":false,\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long prompts and every model with a Pollinations API key at https://enter.polli",
+      "path": "results/tech-digest/2026-12-26T09-59-08Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
