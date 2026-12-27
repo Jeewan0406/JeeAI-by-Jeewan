@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-27T07:15:30.525Z",
+  "updatedAt": "2026-12-27T14:43:05.575Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-26T09:59:08.268Z",
-      "lastStatus": "error",
+      "lastRun": "2026-12-27T14:38:23.112Z",
+      "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-26T10:02:12.590Z",
+      "lastRun": "2026-12-27T14:40:00.361Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-27T14:40:00.361Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 3,
+      "ms": 185213,
+      "tokensIn": 5245,
+      "tokensOut": 291,
+      "summary": "Here is a concise 150 word explanation: On December 27 1831, Charles Darwin boarded HMS Beagle at Plymouth, beginning his famous five‑year voyage around the world. The journey took him to the Galápagos Islands, where he observed unique tort",
+      "path": "results/daily-fact/2026-12-27T14-40-00Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-27T14:38:23.112Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 2,
+      "ms": 97247,
+      "tokensIn": 6803,
+      "tokensOut": 495,
+      "summary": "Here is the digest of the 5 most interesting stories from the current Hacker News front page, with plain‑English descriptions and links. All are marked NEW because the previous digest had no stored story entries. 📄 Digest Title Plain‑Engli",
+      "path": "results/tech-digest/2026-12-27T14-38-23Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",

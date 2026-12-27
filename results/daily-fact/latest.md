@@ -1,23 +1,20 @@
 # Fact of the day
 
-- **When:** Sat, 26 Dec 2026 10:02:12 GMT
+- **When:** Sun, 27 Dec 2026 14:40:00 GMT
 - **Model:** jeea-free:openai
-- **Tool steps:** 4
-- **Time:** 238.8 s
+- **Tool steps:** 3
+- **Time:** 185.2 s
 
 ---
 
-# December 26 in Science History: The Discovery of Octonions
+Here is a concise 150-word explanation:
 
-On December 26, 1843, Irish mathematician John T. Graves wrote a letter to his friend William Rowan Hamilton announcing his discovery of octonions. While Hamilton had discovered quaternions (four-dimensional number systems) earlier that year, Graves extended the concept to eight dimensions. He denoted these new numbers with a boldface O, recognizing they extended the algebra of complex numbers and quaternions. Although less well-known than quaternions, octonions are significant in mathematics today, appearing in areas like string theory and special geometry. Graves' letter, dated December 26, helped establish his contribution to this family of hypercomplex numbers. This discovery showed mathematicians that algebraic systems could exist in higher dimensions than previously imagined.
-
-Source: https://en.wikipedia.org/wiki/December_26
+On December 27 1831, Charles Darwin boarded HMS Beagle at Plymouth, beginning his famous five‑year voyage around the world. The journey took him to the Galápagos Islands, where he observed unique tortoises, finches, and other wildlife whose traits differed from island to island. These observations, combined with fossil findings and breeding studies, led Darwin to develop his theory of evolution by natural selection. Published in *On the Origin of Species* (1859), the idea that species change over time through inherited variations that help them survive revolutionized biology. Darwin’s work remains the unifying principle of modern life sciences, explaining the diversity of all living things. It also sparked ongoing discussion about science, religion, and humanity’s place in nature. The Beagle expedition is celebrated as a pivotal moment that transformed our understanding of life on Earth. Wikipedia: https://en.wikipedia.org/wiki/December_27
 
 ---
 
 **Steps**
 
 1. `get_datetime` {} — ok (0 ms)
-2. `search_wikipedia` {"query":"December 26 events science history","language":"en"} — ok (508 ms)
-3. `read_wikipedia` {"title":"December_26","language":"en"} — ok (242 ms)
-4. `search_wikipedia` {"query":"December 26 scientific event notable","language":"en"} — ok (372 ms)
+2. `search_wikipedia` {"query":"December 27 scientific events","language":"en"} — ok (641 ms)
+3. `read_wikipedia` {"title":"December 27","language":"en"} — ok (87 ms)
