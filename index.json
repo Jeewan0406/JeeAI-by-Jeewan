@@ -1,22 +1,40 @@
 {
-  "updatedAt": "2026-12-28T06:34:01.439Z",
+  "updatedAt": "2026-12-28T18:02:52.726Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-27T14:38:23.112Z",
-      "lastStatus": "ok",
+      "lastRun": "2026-12-28T17:50:03.107Z",
+      "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-27T14:40:00.361Z",
-      "lastStatus": "ok",
+      "lastRun": "2026-12-28T17:56:05.160Z",
+      "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-28T17:56:05.160Z",
+      "status": "error",
+      "ms": 407565,
+      "error": "HTTP 402: {\"status\":402,\"success\":false,\"error\":{\"code\":\"FREE_LIMIT\",\"message\":\"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 6 hours. Get unlimited replies with a Pollinations API key at https://enter.pollinations.ai/?ref=text\",\"timestamp\":\"2026-12-28T18:02:52.715Z\",",
+      "path": "results/daily-fact/2026-12-28T17-56-05Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-28T17:50:03.107Z",
+      "status": "error",
+      "ms": 362052,
+      "error": "HTTP 402: {\"status\":402,\"success\":false,\"error\":{\"code\":\"FREE_LIMIT\",\"message\":\"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 7 hours. Get unlimited replies with a Pollinations API key at https://enter.pollinations.ai/?ref=text\",\"timestamp\":\"2026-12-28T17:56:05.145Z\",",
+      "path": "results/tech-digest/2026-12-28T17-50-03Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
