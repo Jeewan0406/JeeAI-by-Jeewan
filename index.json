@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-29T09:36:22.412Z",
+  "updatedAt": "2026-12-29T18:07:00.057Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-28T17:50:03.107Z",
-      "lastStatus": "error",
+      "lastRun": "2026-12-29T18:01:32.576Z",
+      "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-28T17:56:05.160Z",
-      "lastStatus": "error",
+      "lastRun": "2026-12-29T18:03:56.495Z",
+      "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-29T18:03:56.495Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 3,
+      "ms": 183560,
+      "tokensIn": 5290,
+      "tokensOut": 225,
+      "summary": "Today is December 29, 2026. A notable event on this day is the assassination of Thomas Becket in 1170. Becket was Archbishop of Canterbury. Four knights loyal to King Henry II killed him inside Canterbury Cathedral. His death caused a huge ",
+      "path": "results/daily-fact/2026-12-29T18-03-56Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-29T18:01:32.576Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 3,
+      "ms": 143918,
+      "tokensIn": 10193,
+      "tokensOut": 807,
+      "summary": "Hacker News Front Page Digest (Tue, 29 Dec 2026) 5 most interesting stories, one plain English line each, with link. Stories not in the previous digest (Sun, 27 Dec 2026) are marked NEW . Title Plain‑English line Link NEW? 1 Europe’s Electr",
+      "path": "results/tech-digest/2026-12-29T18-01-32Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
