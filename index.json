@@ -1,22 +1,48 @@
 {
-  "updatedAt": "2026-12-30T15:10:48.635Z",
+  "updatedAt": "2026-12-30T21:30:32.040Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-29T18:01:32.576Z",
+      "lastRun": "2026-12-30T21:24:19.401Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-29T18:03:56.495Z",
+      "lastRun": "2026-12-30T21:26:41.445Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2026-12-30T21:26:41.445Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 4,
+      "ms": 230593,
+      "tokensIn": 6918,
+      "tokensOut": 382,
+      "summary": "Here is a concise 150 word explanation of a notable event on today's calendar day: On 30 December 1534, the Spanish explorer Hernando de Soto departed from Havana, Cuba, leading an expedition to explore and conquer La Florida. His journey b",
+      "path": "results/daily-fact/2026-12-30T21-26-41Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2026-12-30T21:24:19.401Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 3,
+      "ms": 142042,
+      "tokensIn": 9631,
+      "tokensOut": 496,
+      "summary": "Here is the digest of the 5 most interesting stories from the current Hacker News front page feed, with plain English lines and links. Stories not appearing in the last digest (Sun, 27 Dec 2026) are marked NEW : Title Plain‑English line Lin",
+      "path": "results/tech-digest/2026-12-30T21-24-19Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",

@@ -1,33 +1,28 @@
 # Daily tech digest
 
-- **When:** Tue, 29 Dec 2026 18:01:32 GMT
+- **When:** Wed, 30 Dec 2026 21:24:19 GMT
 - **Model:** jeea-free:openai
 - **Tool steps:** 3
-- **Time:** 143.9 s
+- **Time:** 142.0 s
 
 ---
 
-**Hacker News Front-Page Digest (Tue, 29 Dec 2026)**  
-*5 most interesting stories, one plain-English line each, with link. Stories not in the previous digest (Sun, 27 Dec 2026) are marked **NEW**.*
-
----
+Here is the digest of the 5 most interesting stories from the current Hacker News front-page feed, with plain-English lines and links. Stories not appearing in the last digest (Sun, 27 Dec 2026) are marked **NEW**:
 
 | # | Title | Plain‑English line | Link | NEW? |
 |---|-------|-------------------|------|------|
-| 1 | **Europe’s Electricity, Live** | A real‑time visualisation of Europe’s power grid shows which countries are generating and consuming electricity at this moment. | <https://380kv.eu/> | ✅ |
-| 2 | **Marlin‑4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115 T/s** | A new compact language model runs at 115 tokens / second on modest hardware, outperforming much larger models in speed and capability. | <https://github.com/simeronAI/marlin> | ✅ |
-| 3 | **Sony updates PlayStation privacy policy with AI rules users can’t opt out of** | Sony’s new policy lets the company train AI on players’ personal data without giving them a way to opt out. | <https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html> | ✅ |
-| 4 | **Building language models from scratch [video]** | A video walk‑through of the entire process of training a language model from the ground up, covering data, architecture, and training tricks. | <https://media.ccc.de/v/40c3-3594-small-quirky-needy-building-language-models-from-scratch> | ✅ |
-| 5 | **Show HN: Kanti TTS – 254 KB CPU‑Only, Open‑Source Neural TTS Model** | An ultra‑lightweight text‑to‑speech model that runs entirely on a CPU, open‑source and only 254 KB in size. | <https://kantiai.com/> | ✅ |
+| 1 | **Ladybird is now available for Windows** | The Ladybird browser, known for its clean design and web‑standard compliance, has a first alpha release that runs on Windows. | <https://ladybird.org/posts/windows-alpha/> | ✅ |
+| 2 | **How LLMs work, an intuitive and visual guide** | A clear, visual‑rich article explains the inner workings of large language models step‑by‑step. | <https://www.jonathanlhuang.com/llms/> | ✅ |
+| 3 | **Ask HN: Is requiring Full Disk Access for a coding test normal now?** | Hacker News users debate whether asking for full disk access in coding assessments has become the new normal. | <https://news.ycombinator.com/item?id=51090202> | ✅ |
+| 4 | **Hollowing out the entirety of society and economy** | A blog post explores structural forces that are steadily eroding societal and economic fabric. | <https://hidde.blog/links/hollowing-out-the-entirety-of-society-and-economy/> | ✅ |
+| 5 | **Shrooms.md – recreational drugs for your agent** | A GitHub repository lists recreational‑drug‑related resources that an AI “agent” could reference, sparking discussion on safety and policy. | <https://github.com/xraymemory/shrooms.md> | ✅ |
 
-**Explanation of “NEW”:** The previous daily digest (Sun, 27 Dec 2026) did not contain any of these stories; therefore all five are marked as **NEW**.
-
----
+**Why they’re marked NEW:** None of these five stories appeared in the previous digest (Sun, 27 Dec 2026), so each is flagged as **NEW**.
 
 ---
 
 **Steps**
 
-1. `fetch_url` {"url":"https://news.ycombinator.com/rss"} — ok (200 ms)
+1. `fetch_url` {"url":"https://news.ycombinator.com/rss"} — ok (240 ms)
 2. `get_datetime` {} — ok (0 ms)
-3. `previous_result` {} — ok (1 ms)
+3. `previous_result` {} — ok (0 ms)
