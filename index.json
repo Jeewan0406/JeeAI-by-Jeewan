@@ -1,22 +1,44 @@
 {
-  "updatedAt": "2026-12-31T18:45:43.105Z",
+  "updatedAt": "2027-01-01T00:42:11.445Z",
   "tasks": {
     "tech-digest": {
       "name": "Daily tech digest",
-      "lastRun": "2026-12-30T21:24:19.401Z",
-      "lastStatus": "ok",
+      "lastRun": "2027-01-01T00:35:51.087Z",
+      "lastStatus": "error",
       "every": "1d",
       "model": "auto"
     },
     "daily-fact": {
       "name": "Fact of the day",
-      "lastRun": "2026-12-30T21:26:41.445Z",
+      "lastRun": "2027-01-01T00:39:41.420Z",
       "lastStatus": "ok",
       "every": "1d",
       "model": "auto"
     }
   },
   "runs": [
+    {
+      "task": "daily-fact",
+      "name": "Fact of the day",
+      "at": "2027-01-01T00:39:41.420Z",
+      "status": "ok",
+      "model": "jeea-free:openai",
+      "steps": 2,
+      "ms": 150024,
+      "tokensIn": 1704,
+      "tokensOut": 1552,
+      "summary": "Read Wikipedia article: January Events Säu 1991 in Lithuania. The article describes a series of violent confrontations in January 1991 during Lithuania's struggle for independence from the Soviet Union. On the night of January 13, Soviet sp",
+      "path": "results/daily-fact/2027-01-01T00-39-41Z.md"
+    },
+    {
+      "task": "tech-digest",
+      "name": "Daily tech digest",
+      "at": "2027-01-01T00:35:51.087Z",
+      "status": "error",
+      "ms": 230332,
+      "error": "HTTP 413: {\"status\":413,\"success\":false,\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long prompts and every model with a Pollinations API key at https://enter.polli",
+      "path": "results/tech-digest/2027-01-01T00-35-51Z.md"
+    },
     {
       "task": "daily-fact",
       "name": "Fact of the day",
