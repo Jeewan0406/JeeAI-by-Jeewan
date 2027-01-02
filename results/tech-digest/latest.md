@@ -1,21 +1,21 @@
 # Daily tech digest
 
-- **When:** Wed, 30 Dec 2026 21:24:19 GMT
+- **When:** Sat, 02 Jan 2027 06:15:43 GMT
 - **Model:** jeea-free:openai
-- **Tool steps:** 3
-- **Time:** 142.0 s
+- **Tool steps:** 4
+- **Time:** 189.4 s
 
 ---
 
-Here is the digest of the 5 most interesting stories from the current Hacker News front-page feed, with plain-English lines and links. Stories not appearing in the last digest (Sun, 27 Dec 2026) are marked **NEW**:
+Here is the digest of the 5 most interesting stories from the current Hacker News front page. For each story I give a one‑sentence plain‑English summary, the link, and whether it was **NEW** (i.e. not in the last digest from Sun 27 Dec 2026).
 
 | # | Title | Plain‑English line | Link | NEW? |
 |---|-------|-------------------|------|------|
-| 1 | **Ladybird is now available for Windows** | The Ladybird browser, known for its clean design and web‑standard compliance, has a first alpha release that runs on Windows. | <https://ladybird.org/posts/windows-alpha/> | ✅ |
-| 2 | **How LLMs work, an intuitive and visual guide** | A clear, visual‑rich article explains the inner workings of large language models step‑by‑step. | <https://www.jonathanlhuang.com/llms/> | ✅ |
-| 3 | **Ask HN: Is requiring Full Disk Access for a coding test normal now?** | Hacker News users debate whether asking for full disk access in coding assessments has become the new normal. | <https://news.ycombinator.com/item?id=51090202> | ✅ |
-| 4 | **Hollowing out the entirety of society and economy** | A blog post explores structural forces that are steadily eroding societal and economic fabric. | <https://hidde.blog/links/hollowing-out-the-entirety-of-society-and-economy/> | ✅ |
-| 5 | **Shrooms.md – recreational drugs for your agent** | A GitHub repository lists recreational‑drug‑related resources that an AI “agent” could reference, sparking discussion on safety and policy. | <https://github.com/xraymemory/shrooms.md> | ✅ |
+| 1 | **StarCraft Ghost Full Game Restored (Mostly)** | A fan project has largely reassembled the long‑cancelled *StarCraft Ghost* game and made it playable. | <https://ghost.hack.build> | ✅ |
+| 2 | **Ask HN: What tools are you using to avoid AI lock‑in?** | Community members share strategies and tools for staying independent of any single AI provider. | <https://news.ycombinator.com/item?id=51147014> | ✅ |
+| 3 | **Stewart Brand Has Died** | Stewart Brand, co‑founder of the Whole Earth Catalog and key figure in tech and environmental movements, has passed away. | <https://www.nytimes.com/2027/01/01/us/stewart-brand-dead.html> | ✅ |
+| 4 | **2026 in LLMs: The year of tools in a loop** | Simon Willison reviews how 2026 saw large‑language models become practical through repeated tool‑use loops. | <https://simonwillison.net/2027/Jan/1/2026-in-llms/> | ✅ |
+| 5 | **TRELLIS.3** | Microsoft releases TRELLIS.3, a new 3‑D generative model that creates high‑quality meshes from text prompts. | <https://microsoft.github.io/TRELLIS.3/> | ✅ |
 
 **Why they’re marked NEW:** None of these five stories appeared in the previous digest (Sun, 27 Dec 2026), so each is flagged as **NEW**.
 
@@ -23,6 +23,7 @@ Here is the digest of the 5 most interesting stories from the current Hacker New
 
 **Steps**
 
-1. `fetch_url` {"url":"https://news.ycombinator.com/rss"} — ok (240 ms)
-2. `get_datetime` {} — ok (0 ms)
+1. `fetch_url` {"url":"https://news.ycombinator.com/rss"} — ok (194 ms)
+2. `get_datetime` {} — ok (1 ms)
 3. `previous_result` {} — ok (0 ms)
+4. `previous_result` {} — ok (0 ms)
